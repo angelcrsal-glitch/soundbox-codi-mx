@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+
+# Environment
+.env
+.env*.local
+
+# ESP32 Secrets & Build Artifacts
+firmware/esp32-soundbox/secrets.h
+firmware/esp32-soundbox/.pio/
+firmware/esp32-soundbox/.vscode/
+
+# OS & Logs
+.DS_Store
+*.log
+npm-debug.log*
+tsconfig.tsbuildinfo
+next-env.d.ts
