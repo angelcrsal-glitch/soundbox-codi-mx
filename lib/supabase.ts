@@ -3,6 +3,7 @@ import type { Charge, ChargeStatus, SellerBreakdown, ShiftSummary } from "./type
 import {
   devCreateCharge,
   devGetCharge,
+  devGetChargeByPeyReference,
   devListCharges,
   devRecordWebhookEvent,
   devUpdateChargeStatus,
@@ -135,6 +136,31 @@ export async function getChargeByChargeId(chargeId: string): Promise<Charge | nu
 
   if (!data) {
     return devGetCharge(chargeId);
+  }
+
+  return normalizeRow(data);
+}
+
+export async function getChargeByPeyReference(
+  peyReference: string
+): Promise<Charge | null> {
+  if (!peyReference) return null;
+
+  const supabase = getServiceSupabase();
+  if (!supabase) {
+    return devGetChargeByPeyReference(peyReference);
+  }
+
+  const { data, error } = await supabase
+    .from("charges")
+    .select("*")
+    .eq("pey_reference", peyReference)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data) {
+    return devGetChargeByPeyReference(peyReference);
   }
 
   return normalizeRow(data);

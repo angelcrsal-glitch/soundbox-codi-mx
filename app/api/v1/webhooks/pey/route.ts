@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { settleChargeAndNotifySoundbox } from "@/lib/charge-orchestrator";
 import { verifyPeyWebhookSignature } from "@/lib/pey";
 import {
+  getChargeByPeyReference,
   recordWebhookEventIdempotent,
   updateChargeStatusRecord,
 } from "@/lib/supabase";
@@ -11,6 +12,32 @@ interface PeyWebhookPayload {
   event_id?: string;
   type?: string;
   event?: string;
+  // Campos oficiales de Pey: codi.qr.payment_received / codi.pn.payment_received
+  amount?: number;
+  apiKeyId?: string;
+  bankAccountId?: string;
+  codiQrId?: string;
+  concept?: string;
+  datePaid?: number;
+  numRef?: string;
+  transactionId?: string;
+  // Campos oficiales de Pey: payment_link.status_updated
+  paymentLinkId?: string;
+  clientReferenceId?: string;
+  status?: string;
+  transactions?: Array<{
+    transactionId?: string;
+    datePaid?: number;
+  }>;
+  metadata?: {
+    clabe?: string;
+    trackingKey?: string;
+    externalMetadata?: {
+      charge_id?: string;
+      [key: string]: unknown;
+    };
+  };
+  // Compatibilidad con payloads genéricos / simulador
   data?: {
     id?: string;
     charge_id?: string;
@@ -20,7 +47,6 @@ interface PeyWebhookPayload {
   };
   charge_id?: string;
   external_id?: string;
-  status?: string;
 }
 
 export async function POST(request: Request) {
@@ -48,24 +74,42 @@ export async function POST(request: Request) {
   const eventId =
     request.headers.get("webhook-id") ||
     payload.event_id ||
+    payload.transactionId ||
     payload.id ||
     `evt_${Date.now()}`;
 
-  const chargeId =
+  // Resolver el charge_id interno desde metadata o buscando por codiQrId / transactionId en BD
+  let chargeId =
+    payload.metadata?.externalMetadata?.charge_id ||
+    payload.clientReferenceId ||
     payload.data?.external_id ||
     payload.data?.charge_id ||
     payload.external_id ||
     payload.charge_id;
 
+  const peyRefLookup =
+    payload.codiQrId || payload.transactionId || payload.paymentLinkId;
+
+  if (!chargeId && peyRefLookup) {
+    const matched = await getChargeByPeyReference(peyRefLookup);
+    if (matched) {
+      chargeId = matched.charge_id;
+    }
+  }
+
   if (!chargeId) {
     return NextResponse.json(
-      { error: "Falta charge_id/external_id en el webhook" },
-      { status: 400 }
+      {
+        error: "No se encontró el cobro asociado al webhook",
+        codiQrId: payload.codiQrId || null,
+        transactionId: payload.transactionId || null,
+      },
+      { status: 404 }
     );
   }
 
   const eventType = String(
-    payload.type || payload.event || payload.data?.status || payload.status || "charge.paid"
+    payload.type || payload.event || payload.data?.status || payload.status || "codi.qr.payment_received"
   );
 
   const { isNew } = await recordWebhookEventIdempotent({
@@ -86,17 +130,32 @@ export async function POST(request: Request) {
   }
 
   const normalized = eventType.toUpperCase();
-  if (
+  const linkStatus = String(payload.status ?? "").toUpperCase();
+
+  const isPaidEvent =
+    normalized === "CODI.QR.PAYMENT_RECEIVED" ||
+    normalized === "CODI.PN.PAYMENT_RECEIVED" ||
+    (normalized === "PAYMENT_LINK.STATUS_UPDATED" && linkStatus === "PAID") ||
     normalized.includes("PAID") ||
     normalized.includes("LIQUIDATED") ||
-    normalized.includes("COMPLETED")
-  ) {
+    normalized.includes("COMPLETED") ||
+    normalized.includes("PAYMENT_RECEIVED");
+
+  if (isPaidEvent) {
+    const unixPaid =
+      payload.datePaid ?? payload.transactions?.[0]?.datePaid ?? undefined;
+    const paidAtIso =
+      typeof unixPaid === "number" && Number.isFinite(unixPaid)
+        ? new Date(unixPaid * 1000).toISOString()
+        : payload.data?.paid_at;
+
     const settled = await settleChargeAndNotifySoundbox({
       charge_id: chargeId,
       event_id: eventId,
       origin: request.headers.get("origin"),
-      pey_reference: payload.data?.id,
-      paid_at: payload.data?.paid_at,
+      pey_reference:
+        payload.transactionId || payload.codiQrId || payload.data?.id,
+      paid_at: paidAtIso,
     });
 
     if (!settled) {

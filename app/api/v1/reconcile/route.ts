@@ -97,7 +97,10 @@ export async function POST(request: Request) {
       }
 
       // Consultar estado real en Pey LIVE
-      const peyStatus = await fetchPeyChargeStatus(existing.charge_id);
+      const peyStatus = await fetchPeyChargeStatus(
+        existing.charge_id,
+        existing.pey_reference
+      );
       if (peyStatus.status === "PAID") {
         const settled = await settleChargeAndNotifySoundbox({
           charge_id: existing.charge_id,

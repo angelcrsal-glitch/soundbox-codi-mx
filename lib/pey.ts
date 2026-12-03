@@ -1,15 +1,22 @@
 import crypto from "node:crypto";
 import type { ChargeStatus } from "./types";
 
+const DEFAULT_PEY_BASE_URL = "https://api.pey.mx";
+
 function isPlaceholder(val?: string): boolean {
   return !val || val.startsWith("<") || val.includes("URL_BASE_API_PEY");
 }
 
+export function getPeyBaseUrl(): string {
+  const configured = process.env.PEY_API_BASE_URL;
+  if (configured && !isPlaceholder(configured)) {
+    return configured.replace(/\/$/, "");
+  }
+  return DEFAULT_PEY_BASE_URL;
+}
+
 export function isPeyLiveConfigured(): boolean {
-  return (
-    !isPlaceholder(process.env.PEY_API_BASE_URL) &&
-    !isPlaceholder(process.env.PEY_API_KEY)
-  );
+  return !isPlaceholder(process.env.PEY_API_KEY);
 }
 
 export function getPublicAppUrl(originHeader?: string | null): string {
@@ -23,6 +30,12 @@ export function getPublicAppUrl(originHeader?: string | null): string {
   return "http://localhost:3000";
 }
 
+function buildNumericReference(chargeId: string): string {
+  const hash = crypto.createHash("sha256").update(chargeId).digest();
+  const num = hash.readUInt32BE(0) % 9_000_000 + 1_000_000;
+  return String(num).slice(0, 7);
+}
+
 export interface PeyChargeCreationResult {
   charge_id: string;
   pey_reference: string;
@@ -32,18 +45,23 @@ export interface PeyChargeCreationResult {
   mode: "live" | "demo";
 }
 
+/**
+ * Crea un cobro CoDi en Pey (https://api.pey.mx):
+ * - QR CoDi Banxico: POST /codi/qr -> devuelve { id (IDC), qrString }
+ * - Push Notification CoDi (si se envía phoneNumber de 10 dígitos): POST /codi/pn -> { transactionId, codiId }
+ */
 export async function createPeyCodiCharge(params: {
   charge_id: string;
   amount: number;
   concept: string;
   seller_name: string;
   app_url: string;
+  phoneNumber?: string;
 }): Promise<PeyChargeCreationResult> {
   const expiresAt = new Date(Date.now() + 15 * 60_000).toISOString();
   const paymentUrl = `${params.app_url}/pagar/${params.charge_id}`;
 
   if (!isPeyLiveConfigured()) {
-    // Modo Día 1 / Demo local: genera un payload CoDi determinístico compatible con el QR visual
     const peyRef = `PEY-DEMO-${params.charge_id.slice(-6).toUpperCase()}`;
     return {
       charge_id: params.charge_id,
@@ -55,94 +73,196 @@ export async function createPeyCodiCharge(params: {
     };
   }
 
-  const baseUrl = process.env.PEY_API_BASE_URL!.replace(/\/$/, "");
+  const baseUrl = getPeyBaseUrl();
   const apiKey = process.env.PEY_API_KEY!;
+  const numRef = buildNumericReference(params.charge_id);
+  const safeConcept = params.concept.trim().slice(0, 40) || "Cobro en mostrador";
+  const metadata = {
+    charge_id: params.charge_id,
+    seller_name: params.seller_name.slice(0, 100),
+    channel: "soundbox-codi-mx",
+  };
 
-  const response = await fetch(`${baseUrl}/v1/codi/charges`, {
+  if (params.phoneNumber && /^[0-9]{10}$/.test(params.phoneNumber)) {
+    const pnRes = await fetch(`${baseUrl}/codi/pn`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        amount: params.amount,
+        phoneNumber: params.phoneNumber,
+        concept: safeConcept,
+        expiration: 900,
+        numRef,
+        metadata,
+      }),
+      signal: AbortSignal.timeout(9000),
+    });
+
+    if (!pnRes.ok) {
+      const errText = await pnRes.text().catch(() => "");
+      throw new Error(
+        `Pey Push Notification error (${pnRes.status}): ${errText || pnRes.statusText}`
+      );
+    }
+
+    const pnData = (await pnRes.json()) as {
+      transactionId?: string;
+      codiId?: string;
+    };
+
+    return {
+      charge_id: params.charge_id,
+      pey_reference: String(pnData.transactionId || pnData.codiId || params.charge_id),
+      qr_payload: paymentUrl,
+      payment_url: paymentUrl,
+      expires_at: expiresAt,
+      mode: "live",
+    };
+  }
+
+  const response = await fetch(`${baseUrl}/codi/qr`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      Accept: "application/json",
       Authorization: `Bearer ${apiKey}`,
-      "Idempotency-Key": params.charge_id,
     },
     body: JSON.stringify({
-      external_id: params.charge_id,
       amount: params.amount,
-      currency: "MXN",
-      concept: params.concept.slice(0, 40),
-      metadata: {
-        seller_name: params.seller_name,
-        channel: "soundbox-codi-mx",
-      },
-      redirect_url: paymentUrl,
-      expires_in_seconds: 900,
+      concept: safeConcept,
+      expiration: 900,
+      numRef,
+      generateImage: false,
+      metadata,
     }),
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(9000),
   });
 
   if (!response.ok) {
     const errText = await response.text().catch(() => "");
     throw new Error(
-      `Pey API error (${response.status}): ${errText || response.statusText}`
+      `Pey QR CoDi error (${response.status}): ${errText || response.statusText}`
     );
   }
 
-  const data = (await response.json()) as Record<string, unknown>;
-  const peyRef = String(data.id ?? data.reference ?? params.charge_id);
-  const qrPayload = String(
-    data.qr_payload ?? data.codi_qr ?? data.qr_text ?? paymentUrl
-  );
-  const resolvedUrl = String(data.payment_url ?? data.checkout_url ?? paymentUrl);
-  const resolvedExpires = String(data.expires_at ?? expiresAt);
+  const data = (await response.json()) as {
+    id?: string;
+    qrString?: string;
+  };
+
+  if (!data.id || !data.qrString) {
+    throw new Error("Respuesta inesperada de Pey POST /codi/qr (falta id o qrString)");
+  }
 
   return {
     charge_id: params.charge_id,
-    pey_reference: peyRef,
-    qr_payload: qrPayload,
-    payment_url: resolvedUrl,
-    expires_at: resolvedExpires,
+    pey_reference: String(data.id),
+    qr_payload: String(data.qrString),
+    payment_url: paymentUrl,
+    expires_at: expiresAt,
     mode: "live",
   };
 }
 
-export async function fetchPeyChargeStatus(chargeId: string): Promise<{
+/**
+ * Consulta estatus real de una transacción o QR CoDi en Pey para reconciliación offline:
+ * - ULID de 26 caracteres (Push Notification) -> GET /transaction/{id}
+ * - IDC de QR CoDi -> GET /transaction/codi/qr/{id}
+ */
+export async function fetchPeyChargeStatus(
+  chargeId: string,
+  peyReference?: string | null
+): Promise<{
   status: ChargeStatus | null;
   paid_at?: string;
   pey_reference?: string;
 }> {
-  if (!isPeyLiveConfigured()) {
+  if (!isPeyLiveConfigured() || !peyReference || peyReference.startsWith("PEY-DEMO-")) {
     return { status: null };
   }
 
-  const baseUrl = process.env.PEY_API_BASE_URL!.replace(/\/$/, "");
+  const baseUrl = getPeyBaseUrl();
   const apiKey = process.env.PEY_API_KEY!;
+  const isUlid = /^[0-9A-HJKMNP-TV-Z]{26}$/.test(peyReference);
 
   try {
-    const res = await fetch(`${baseUrl}/v1/codi/charges/${encodeURIComponent(chargeId)}`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-      },
-      signal: AbortSignal.timeout(6000),
-    });
+    if (isUlid) {
+      const res = await fetch(
+        `${baseUrl}/transaction/${encodeURIComponent(peyReference)}`,
+        {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          signal: AbortSignal.timeout(7000),
+        }
+      );
+
+      if (!res.ok) return { status: null };
+      const txn = (await res.json()) as {
+        id?: string;
+        status?: string;
+        datePaid?: number;
+      };
+
+      const rawStatus = String(txn.status ?? "").toUpperCase();
+      if (rawStatus === "PAID") {
+        return {
+          status: "PAID",
+          paid_at: txn.datePaid
+            ? new Date(txn.datePaid * 1000).toISOString()
+            : new Date().toISOString(),
+          pey_reference: txn.id || peyReference,
+        };
+      }
+      if (rawStatus === "FAILED" || rawStatus === "CANCELLED") {
+        return { status: "FAILED" };
+      }
+      return { status: "PENDING" };
+    }
+
+    const res = await fetch(
+      `${baseUrl}/transaction/codi/qr/${encodeURIComponent(peyReference)}`,
+      {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        signal: AbortSignal.timeout(7000),
+      }
+    );
 
     if (!res.ok) return { status: null };
-    const data = (await res.json()) as Record<string, unknown>;
-    const rawStatus = String(data.status ?? "").toUpperCase();
+    const data = (await res.json()) as {
+      items?: Array<{
+        id?: string;
+        status?: string;
+        datePaid?: number;
+        metadata?: { externalMetadata?: { charge_id?: string } };
+      }>;
+    };
 
-    if (rawStatus === "PAID" || rawStatus === "LIQUIDATED" || rawStatus === "COMPLETED") {
+    const items = data.items || [];
+    const paidTxn = items.find(
+      (item) => String(item.status ?? "").toUpperCase() === "PAID"
+    );
+
+    if (paidTxn) {
       return {
         status: "PAID",
-        paid_at: data.paid_at ? String(data.paid_at) : new Date().toISOString(),
-        pey_reference: data.id ? String(data.id) : undefined,
+        paid_at: paidTxn.datePaid
+          ? new Date(paidTxn.datePaid * 1000).toISOString()
+          : new Date().toISOString(),
+        pey_reference: peyReference,
       };
     }
-    if (rawStatus === "EXPIRED") {
-      return { status: "EXPIRED" };
-    }
-    if (rawStatus === "FAILED" || rawStatus === "REJECTED" || rawStatus === "CANCELLED") {
-      return { status: "FAILED" };
-    }
+
     return { status: "PENDING" };
   } catch {
     return { status: null };
@@ -150,9 +270,8 @@ export async function fetchPeyChargeStatus(chargeId: string): Promise<{
 }
 
 /**
- * Verificación criptográfica HMAC-SHA256 estilo Standard Webhooks:
+ * Verificación criptográfica HMAC-SHA256 estilo Standard Webhooks usada por Pey:
  * Firma = HMAC_SHA256(secret, `${webhook-id}.${webhook-timestamp}.${rawBody}`)
- * También soporta header simple `x-pey-signature` (hex o sha256=hex) para compatibilidad.
  */
 export function verifyPeyWebhookSignature(params: {
   rawBody: string;
@@ -161,7 +280,6 @@ export function verifyPeyWebhookSignature(params: {
 }): { valid: boolean; reason?: string } {
   const secret = params.secret ?? process.env.PEY_WEBHOOK_SECRET;
 
-  // En modo Día 1 sin secreto productivo, permitimos únicamente simulación explícita local
   if (!secret || isPlaceholder(secret)) {
     const demoBypass = params.headers.get("x-soundbox-demo");
     if (demoBypass === "local-simulator") {

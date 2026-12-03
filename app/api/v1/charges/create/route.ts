@@ -37,6 +37,7 @@ export async function POST(request: Request) {
       seller_name?: string;
       shift_id?: string;
       charge_id?: string;
+      phoneNumber?: string;
     };
 
     const parsedAmount = Number(body.amount);
@@ -73,6 +74,7 @@ export async function POST(request: Request) {
       concept,
       seller_name: sellerName,
       app_url: appUrl,
+      phoneNumber: body.phoneNumber,
     });
 
     const nowIso = new Date().toISOString();

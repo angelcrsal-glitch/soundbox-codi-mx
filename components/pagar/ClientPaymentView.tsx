@@ -27,7 +27,8 @@ export function ClientPaymentView({
     QRCode.toString(charge.qr_payload, {
       type: "svg",
       width: 220,
-      margin: 2,
+      margin: 3,
+      errorCorrectionLevel: "M",
       color: { dark: "#1F1235", light: "#FFFFFF" },
     })
       .then(setQrSvg)

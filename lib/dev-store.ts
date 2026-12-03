@@ -81,6 +81,15 @@ export function devGetCharge(chargeId: string): Charge | null {
   return getDevStore().charges.get(chargeId) ?? null;
 }
 
+export function devGetChargeByPeyReference(peyRef: string): Charge | null {
+  for (const ch of getDevStore().charges.values()) {
+    if (ch.pey_reference === peyRef) {
+      return ch;
+    }
+  }
+  return null;
+}
+
 export function devUpdateChargeStatus(
   chargeId: string,
   status: ChargeStatus,

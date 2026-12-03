@@ -50,7 +50,8 @@ export function ChargeQrSheet({
     QRCode.toString(charge.qr_payload, {
       type: "svg",
       width: 240,
-      margin: 2,
+      margin: 3,
+      errorCorrectionLevel: "M",
       color: { dark: "#1F1235", light: "#FFFFFF" },
     })
       .then(setQrSvg)
@@ -347,30 +348,36 @@ export function ChargeQrSheet({
           <span>Mandar cobro por WhatsApp</span>
         </a>
 
-        <div className="rounded-2xl border border-[#DDD0FA] bg-white p-3">
-          <p className="mb-2 text-center text-xs font-extrabold uppercase tracking-wide text-[#5E4B7B]">
-            Modo de Prueba (sin banco)
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              disabled={simulating}
-              onClick={() => simulatePayment("simulate_paid")}
-              className="min-h-[48px] rounded-xl bg-[#ECFDF5] px-3 py-2 text-xs font-black text-[#047857] ring-1 ring-[#6EE7B7] active:scale-[0.98]"
-            >
-              {simulating ? "Probando..." : "Simular que ya pagó"}
-            </button>
-
-            <button
-              type="button"
-              disabled={simulating}
-              onClick={() => simulatePayment("simulate_expired")}
-              className="min-h-[48px] rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs font-black text-[#B91C1C] ring-1 ring-[#FECACA] active:scale-[0.98]"
-            >
-              Simular no pagado
-            </button>
+        {charge.mode === "live" ? (
+          <div className="rounded-2xl border border-[#C4B5FD] bg-[#F3EEFF] px-4 py-3 text-center text-xs font-extrabold text-[#4C1D95]">
+            Código CoDi oficial activo • El pago cae directo a tu cuenta sin comisiones
           </div>
-        </div>
+        ) : (
+          <div className="rounded-2xl border border-[#DDD0FA] bg-white p-3">
+            <p className="mb-2 text-center text-xs font-extrabold uppercase tracking-wide text-[#5E4B7B]">
+              Modo de Prueba (sin banco)
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={simulating}
+                onClick={() => simulatePayment("simulate_paid")}
+                className="min-h-[48px] rounded-xl bg-[#ECFDF5] px-3 py-2 text-xs font-black text-[#047857] ring-1 ring-[#6EE7B7] active:scale-[0.98]"
+              >
+                {simulating ? "Probando..." : "Simular que ya pagó"}
+              </button>
+
+              <button
+                type="button"
+                disabled={simulating}
+                onClick={() => simulatePayment("simulate_expired")}
+                className="min-h-[48px] rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs font-black text-[#B91C1C] ring-1 ring-[#FECACA] active:scale-[0.98]"
+              >
+                Simular no pagado
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
