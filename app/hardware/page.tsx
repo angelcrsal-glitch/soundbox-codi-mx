@@ -25,6 +25,7 @@ export default function BocinaPage() {
   const [testAmount, setTestAmount] = useState<number>(85);
   const [testing, setTesting] = useState(false);
   const [spokenMsg, setSpokenMsg] = useState<string | null>(null);
+  const [mqttStatusMsg, setMqttStatusMsg] = useState<string | null>(null);
 
   const loadStatus = useCallback(async () => {
     try {
@@ -58,12 +59,24 @@ export default function BocinaPage() {
           amount: testAmount,
         }),
       });
-      const data = (await res.json()) as { spoken_text?: string };
+      const data = (await res.json()) as {
+        spoken_text?: string;
+        mqtt?: { delivered?: boolean; simulated?: boolean; topic?: string; error?: string };
+      };
       setSpokenMsg(
         data.spoken_text
           ? `Escuchaste: "${data.spoken_text}"`
           : `Se anunció el cobro de $${testAmount} en este celular.`
       );
+      if (data.mqtt) {
+        setMqttStatusMsg(
+          data.mqtt.delivered
+            ? `MQTT enviado a ${data.mqtt.topic}`
+            : data.mqtt.simulated
+            ? `MQTT en modo simulado (${data.mqtt.topic})`
+            : `Error MQTT: ${data.mqtt.error || "desconocido"}`
+        );
+      }
     } catch {
       setSpokenMsg(`Se anunció el cobro de $${testAmount} en este celular.`);
     } finally {
@@ -178,6 +191,22 @@ export default function BocinaPage() {
           </summary>
 
           <div className="mt-3 space-y-2 border-t border-[#EAE2FC] pt-3">
+            <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
+              <div className="rounded-lg bg-[#FAF8FF] p-1.5 ring-1 ring-[#EAE2FC]">
+                Pey: {status?.pey_live_configured ? "LIVE" : "Demo"}
+              </div>
+              <div className="rounded-lg bg-[#FAF8FF] p-1.5 ring-1 ring-[#EAE2FC]">
+                BD: {status?.supabase_configured ? "Supabase" : "Local"}
+              </div>
+              <div className="rounded-lg bg-[#FAF8FF] p-1.5 ring-1 ring-[#EAE2FC]">
+                MQTT: {status?.mqtt_configured ? "Cloud TLS" : "Pendiente"}
+              </div>
+            </div>
+            {mqttStatusMsg && (
+              <p className="rounded-lg bg-[#F3EEFF] px-2.5 py-1.5 text-[11px] font-bold text-[#4C1D95]">
+                {mqttStatusMsg}
+              </p>
+            )}
             <p className="text-xs text-[#5E4B7B]">
               Tópico listo:{" "}
               <code className="rounded bg-[#F3EEFF] px-1.5 py-0.5 font-bold text-[#4C1D95]">
