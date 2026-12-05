@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "author": "Soundbox CoDi MX — Hackatón México 2026",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 48,
+      "left": 180,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled1",
+      "top": -90,
+      "left": 175,
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_led",
+      "top": 128,
+      "left": 355,
+      "rotate": 0,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_pago",
+      "top": 88,
+      "left": 445,
+      "attrs": {
+        "color": "limegreen",
+        "label": "LED ¡SÍ PAGÓ! (con R=220Ω)"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz_caja",
+      "top": 205,
+      "left": 430,
+      "attrs": {
+        "volume": "0.8",
+        "label": "Bocina Simulador (GPIO 18)"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_repetir",
+      "top": 315,
+      "left": 395,
+      "attrs": {
+        "color": "purple",
+        "label": "Repetir Último Cobro (INPUT_PULLUP sin R externa)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "nota_i2s",
+      "top": 95,
+      "left": -135,
+      "attrs": {
+        "text": "SALIDA DE VOZ REAL (MAX98357A I2S)\n5 cables directos SIN resistencias:\n• VIN (5V) -> VIN (Rojo)\n• GND      -> GND (Negro)\n• D25      -> LRC (Amarillo)\n• D26      -> BCLK (Azul)\n• D27      -> DIN (Verde)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "nota_res",
+      "top": 45,
+      "left": 350,
+      "attrs": {
+        "text": "ÚNICA RESISTENCIA EXTERNA:\n220 Ω (Rojo-Rojo-Café-Oro)\nProtege el LED verde externo\n(3.3V -> 5.4 mA seguros)"
+      }
+    }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+
+    [ "esp:3V3", "oled1:VCC", "red", [ "v-28", "h-35" ] ],
+    [ "esp:GND.1", "oled1:GND", "black", [ "h28", "v-95" ] ],
+    [ "esp:D22", "oled1:SCL", "blue", [ "h42", "v-115" ] ],
+    [ "esp:D21", "oled1:SDA", "gold", [ "h52", "v-135" ] ],
+
+    [ "esp:D4", "r_led:1", "limegreen", [ "h35" ] ],
+    [ "r_led:2", "led_pago:A", "limegreen", [ "h20" ] ],
+    [ "led_pago:C", "esp:GND.1", "black", [ "v55", "h-155" ] ],
+
+    [ "esp:D18", "bz_caja:2", "purple", [ "h95", "v55" ] ],
+    [ "bz_caja:1", "esp:GND.1", "black", [ "v25", "h-145" ] ],
+
+    [ "esp:D19", "btn_repetir:1.l", "violet", [ "h75", "v145" ] ],
+    [ "btn_repetir:2.l", "esp:GND.1", "black", [ "h-95", "v-115" ] ]
+  ],
+  "dependencies": {}
+}
