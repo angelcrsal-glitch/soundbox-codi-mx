@@ -77,7 +77,7 @@ export default function BocinaPage() {
             </p>
           </div>
           <h1 className="mt-1 text-2xl font-black tracking-tight text-[#0F172A]">
-            Mi Bocina
+            Soundbox
           </h1>
         </div>
 
@@ -87,7 +87,7 @@ export default function BocinaPage() {
           className="card-clean flex h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-[#4F46E5] transition active:scale-95"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>Conectar bocina</span>
+          <span>Conectar Soundbox</span>
         </button>
       </header>
 
@@ -101,7 +101,7 @@ export default function BocinaPage() {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-black text-[#0F172A]">
-                Bocina de Mostrador
+                Tu Soundbox
               </h2>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
@@ -162,7 +162,7 @@ export default function BocinaPage() {
         {config.devices.length > 0 && (
           <div className="mt-4 space-y-2 border-t border-[#F2F4F7] pt-4">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-              Mis bocinas ({config.devices.length})
+              Mis Soundbox ({config.devices.length})
             </p>
             {config.devices.map((dev) => (
               <div
@@ -184,7 +184,7 @@ export default function BocinaPage() {
           onClick={() => setShowWizard(true)}
           className="bg-brand-cta mt-4 flex w-full items-center justify-between rounded-full px-4 py-3 text-xs font-extrabold text-white shadow-sm shadow-indigo-600/15 transition active:scale-[0.98]"
         >
-          <span>Conectar o agregar una bocina</span>
+          <span>Conectar o agregar Soundbox</span>
           <ChevronRight className="h-4 w-4" />
         </button>
       </section>
@@ -239,7 +239,7 @@ export default function BocinaPage() {
           <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-extrabold uppercase tracking-wider text-[#4F46E5]">
-                Configurar bocina
+                Configurar Soundbox
               </span>
               <button
                 type="button"

@@ -14,7 +14,7 @@ const TABS = [
   { href: "/", label: "Inicio", icon: Home, center: false },
   { href: "/dueno", label: "Actividad", icon: CircleDollarSign, center: false },
   { href: "/caja", label: "Cobrar", icon: QrCode, center: true },
-  { href: "/hardware", label: "Bocina", icon: Volume2, center: false },
+  { href: "/hardware", label: "Soundbox", icon: Volume2, center: false },
   { href: "/configuracion", label: "Más", icon: Menu, center: false },
 ];
 

@@ -76,7 +76,7 @@ export default function HomePage() {
 
         <Link
           href="/hardware"
-          aria-label="Estado de bocina"
+          aria-label="Estado de Soundbox"
           className="card-clean flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[#0F172A] transition active:scale-95"
         >
           <span
@@ -130,7 +130,7 @@ export default function HomePage() {
               <Volume2 className="h-5 w-5" />
             </div>
             <span className="text-[11px] font-bold leading-tight text-[#0F172A]">
-              Dispositivos
+              Soundbox
             </span>
           </Link>
 

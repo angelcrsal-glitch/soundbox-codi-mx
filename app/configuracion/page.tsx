@@ -195,10 +195,10 @@ export default function ConfiguracionPage() {
         config.devices.length > 0
           ? `${config.devices.length} ${
               config.devices.length === 1
-                ? "bocina conectada."
-                : "bocinas conectadas."
+                ? "Soundbox conectada."
+                : "Soundbox conectadas."
             }`
-          : "Conecta tu bocina de avisos por voz.",
+          : "Conecta tu Soundbox de avisos por voz.",
       icon: MonitorSmartphone,
     },
     {
@@ -308,7 +308,7 @@ export default function ConfiguracionPage() {
                 {sheet === "bancaria" && "Información bancaria"}
                 {sheet === "negocio" && "Información de negocio"}
                 {sheet === "colaboradores" && "Colaboradores"}
-                {sheet === "dispositivos" && (pairingMode ? "Conectar bocina" : "Mis bocinas")}
+                {sheet === "dispositivos" && (pairingMode ? "Conectar Soundbox" : "Mis Soundbox")}
                 {sheet === "seguridad" && "Seguridad y PIN"}
                 {sheet === "privacidad" && "Aviso de privacidad"}
               </h2>
@@ -628,7 +628,7 @@ export default function ConfiguracionPage() {
                     className="bg-brand-cta tap-target flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-extrabold text-white shadow-md shadow-indigo-600/20 active:scale-[0.98]"
                   >
                     <Plus className="h-4 w-4" />
-                    <span>Conectar nueva bocina</span>
+                    <span>Conectar nueva Soundbox</span>
                   </button>
                 </div>
               ))}
