@@ -1,13 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  CheckCircle2,
-  ChevronRight,
-  Plus,
-  Volume2,
-  X,
-} from "lucide-react";
+import { CheckCircle2, ChevronRight, Plus, Volume2, X } from "lucide-react";
 import { SoundboxPairingWizard } from "@/components/hardware/SoundboxPairingWizard";
 import { BrandLogo } from "@/components/mobile/BrandLogo";
 import { Icon3D } from "@/components/mobile/Icon3D";
@@ -64,17 +58,12 @@ export default function BocinaPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-6 pb-8">
-      {/* Cabecera minimalista con logo discreto */}
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <BrandLogo size="xs" />
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#4F46E5]">
-              Confirmación por Voz
-            </p>
-          </div>
-          <h1 className="mt-1 text-2xl font-black tracking-tight text-[#0F172A]">
+    <div className="flex flex-col gap-4 px-4 pt-6 pb-8">
+      {/* Cabecera compacta */}
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <BrandLogo size="sm" />
+          <h1 className="text-2xl font-black tracking-tight text-[#0F172A]">
             Soundbox
           </h1>
         </div>
@@ -82,96 +71,78 @@ export default function BocinaPage() {
         <button
           type="button"
           onClick={() => setShowWizard(true)}
-          className="card-clean flex h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-[#4F46E5] transition active:scale-95"
+          className="card-clean flex h-9 items-center gap-1 rounded-full px-3.5 text-xs font-extrabold text-[#4F46E5] transition active:scale-95"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>Conectar Soundbox</span>
+          <span>Conectar</span>
         </button>
       </header>
 
-      {/* Estado de la Bocina física de mostrador */}
+      {/* Tarjeta principal limpia */}
       <section className="card-clean rounded-3xl p-5">
-        <div className="flex items-start gap-3.5">
-          <div className="icon-3d-well flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl">
-            <Icon3D name="soundbox" size={32} />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-black text-[#0F172A]">
-                Tu Soundbox
-              </h2>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
-                  !loaded
-                    ? "bg-[#F2F4F7] text-[#64748B]"
-                    : serviceReady
-                      ? "bg-[#ECFDF5] text-[#047857]"
-                      : "bg-[#F2F4F7] text-[#334155]"
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    !loaded
-                      ? "bg-[#94A3B8]"
-                      : serviceReady
-                        ? "bg-[#10B981]"
-                        : "bg-[#64748B]"
-                  }`}
-                />
-                {!loaded
-                  ? "Verificando..."
-                  : serviceReady
-                    ? "Lista para sonar"
-                    : "Por conectar"}
-              </span>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <div className="icon-3d-well flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl">
+              <Icon3D name="soundbox" size={32} />
             </div>
-
-            <p className="mt-1.5 text-sm font-medium leading-relaxed text-[#475569]">
-              Anuncia en voz alta cada pago confirmado para que no tengas que
-              revisar tu celular mientras atiendes.
-            </p>
+            <h2 className="text-base font-black text-[#0F172A]">
+              Tu Soundbox
+            </h2>
           </div>
+
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+              !loaded
+                ? "bg-[#F2F4F7] text-[#64748B]"
+                : serviceReady
+                  ? "bg-[#ECFDF5] text-[#047857]"
+                  : "bg-[#F2F4F7] text-[#334155]"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                !loaded
+                  ? "bg-[#94A3B8]"
+                  : serviceReady
+                    ? "bg-[#10B981]"
+                    : "bg-[#64748B]"
+              }`}
+            />
+            {!loaded ? "..." : serviceReady ? "Lista" : "Por conectar"}
+          </span>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-[#F2F4F7] pt-4 text-xs">
+        <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
           <div className="flex items-center gap-2 rounded-2xl bg-[#F8FAFC] px-3 py-2.5">
-            <Volume2 className="h-4 w-4 text-[#10B981]" />
+            <Volume2 className="h-4 w-4 shrink-0 text-[#10B981]" />
             <div>
               <p className="font-bold text-[#0F172A]">Avisos por voz</p>
               <p className="text-[11px] font-medium text-[#64748B]">
-                {serviceReady ? "Lista para sonar" : "En espera"}
+                {serviceReady ? "Activo" : "En espera"}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 rounded-2xl bg-[#F8FAFC] px-3 py-2.5">
-            <CheckCircle2 className="h-4 w-4 text-[#4F46E5]" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#4F46E5]" />
             <div>
               <p className="font-bold text-[#0F172A]">Red CoDi®</p>
               <p className="text-[11px] font-medium text-[#64748B]">
-                {peyLive ? "Pagos activos" : "En configuración"}
+                {peyLive ? "Activa" : "Pendiente"}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Bocinas guardadas con lenguaje simple */}
         {config.devices.length > 0 && (
-          <div className="mt-4 space-y-2 border-t border-[#F2F4F7] pt-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-              Mis Soundbox ({config.devices.length})
-            </p>
+          <div className="mt-4 space-y-2 border-t border-[#F2F4F7] pt-3.5">
             {config.devices.map((dev) => (
               <div
                 key={dev.id}
                 className="flex items-center justify-between rounded-xl bg-[#F8FAFC] px-3 py-2.5 text-xs"
               >
                 <span className="font-bold text-[#0F172A]">{dev.name}</span>
-                <span className="inline-flex items-center gap-1 font-bold text-[#047857]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-                  Conectada
-                </span>
+                <span className="h-2 w-2 rounded-full bg-[#10B981]" />
               </div>
             ))}
           </div>
@@ -180,58 +151,29 @@ export default function BocinaPage() {
         <button
           type="button"
           onClick={() => setShowWizard(true)}
-          className="bg-brand-cta mt-4 flex w-full items-center justify-between rounded-full px-4 py-3 text-xs font-extrabold text-white shadow-sm shadow-indigo-600/15 transition active:scale-[0.98]"
+          className="bg-brand-cta mt-4 flex w-full items-center justify-between rounded-full px-4 py-3.5 text-xs font-extrabold text-white shadow-sm shadow-indigo-600/15 transition active:scale-[0.98]"
         >
-          <span>Conectar o agregar Soundbox</span>
+          <span>Conectar Soundbox</span>
           <ChevronRight className="h-4 w-4" />
         </button>
       </section>
 
-      {/* Bocina integrada en el teléfono */}
-      <section className="card-clean rounded-2xl p-4">
-        <div className="flex items-start gap-3">
-          <div className="icon-3d-well flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
-            <Icon3D name="phone" size={26} />
+      {/* Respaldo en celular compacto */}
+      <section className="card-clean flex items-center justify-between rounded-2xl p-4">
+        <div className="flex items-center gap-3">
+          <div className="icon-3d-well flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+            <Icon3D name="phone" size={24} />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-[#0F172A]">
-                Aviso en este celular
-              </h3>
-              <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-extrabold text-[#047857]">
-                Activo
-              </span>
-            </div>
-            <p className="mt-1 text-xs font-medium leading-relaxed text-[#64748B]">
-              Mientras mantengas abierta la pantalla de cobro, también
-              escucharás el monto confirmado directamente en tu celular.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Recomendación de volumen */}
-      <section className="card-clean flex items-start gap-3 rounded-2xl p-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F2F4F7] text-[#334155]">
-          <Volume2 className="h-5 w-5" />
-        </div>
-        <div>
           <h3 className="text-sm font-bold text-[#0F172A]">
-            Recomendación para mostrador
+            Aviso en este celular
           </h3>
-          <p className="mt-1 text-xs font-medium leading-relaxed text-[#64748B]">
-            Coloca tu bocina en un lugar visible y espera el aviso de voz junto
-            con la pantalla verde antes de entregar.
-          </p>
         </div>
+        <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-extrabold text-[#047857]">
+          Activo
+        </span>
       </section>
 
-      <div className="flex items-center justify-center gap-1.5 pt-1 text-[11px] font-medium text-[#94A3B8]">
-        <Icon3D name="shield" size={16} />
-        <span>Confirmación cifrada directo desde tu banco · CoDi®</span>
-      </div>
-
-      {/* Asistente guiado estilo Alexa directo sobre /hardware */}
+      {/* Asistente guiado estilo Alexa */}
       {showWizard && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 sm:items-center sm:p-4">
           <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
