@@ -36,6 +36,28 @@ function buildNumericReference(chargeId: string): string {
   return String(num).slice(0, 7);
 }
 
+async function peyFetch(
+  path: string,
+  options: {
+    method?: "GET" | "POST";
+    body?: unknown;
+    timeoutMs?: number;
+  } = {}
+): Promise<Response> {
+  const baseUrl = getPeyBaseUrl();
+  const apiKey = process.env.PEY_API_KEY!;
+  return fetch(`${baseUrl}${path}`, {
+    method: options.method ?? "GET",
+    headers: {
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      Accept: "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined,
+    signal: AbortSignal.timeout(options.timeoutMs ?? 9000),
+  });
+}
+
 export interface PeyChargeCreationResult {
   charge_id: string;
   pey_reference: string;
@@ -43,6 +65,127 @@ export interface PeyChargeCreationResult {
   payment_url: string;
   expires_at: string;
   mode: "live" | "demo";
+}
+
+export interface PeyPushResult {
+  transaction_id: string;
+  codi_id?: string;
+  mode: "live" | "demo";
+}
+
+export interface PeyPaymentLinkResult {
+  payment_link_id: string;
+  checkout_url: string;
+  mode: "live" | "demo";
+}
+
+/**
+ * Envía una notificación Push CoDi directa al celular (10 dígitos) del cliente vía Banxico.
+ */
+export async function sendPeyPushNotification(params: {
+  charge_id: string;
+  amount: number;
+  phoneNumber: string;
+  concept: string;
+  seller_name: string;
+}): Promise<PeyPushResult> {
+  if (!/^[0-9]{10}$/.test(params.phoneNumber)) {
+    throw new Error("El número de celular debe tener exactamente 10 dígitos.");
+  }
+
+  if (!isPeyLiveConfigured()) {
+    return {
+      transaction_id: `PEY-DEMO-PN-${params.charge_id.slice(-6).toUpperCase()}`,
+      mode: "demo",
+    };
+  }
+
+  const res = await peyFetch("/codi/pn", {
+    method: "POST",
+    body: {
+      amount: params.amount,
+      phoneNumber: params.phoneNumber,
+      concept: params.concept.trim().slice(0, 40) || "Cobro en mostrador",
+      expiration: 900,
+      numRef: buildNumericReference(params.charge_id),
+      metadata: {
+        charge_id: params.charge_id,
+        seller_name: params.seller_name.slice(0, 100),
+        channel: "soundbox-codi-mx",
+      },
+    },
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(
+      `Pey Push Notification error (${res.status}): ${errText || res.statusText}`
+    );
+  }
+
+  const data = (await res.json()) as {
+    transactionId?: string;
+    codiId?: string;
+  };
+
+  return {
+    transaction_id: String(data.transactionId || data.codiId || params.charge_id),
+    codi_id: data.codiId ? String(data.codiId) : undefined,
+    mode: "live",
+  };
+}
+
+/**
+ * Crea un Payment Link CoDi oficial de Pey (escaneable/abrible directo en navegador iOS/Android).
+ */
+export async function createPeyPaymentLink(params: {
+  charge_id: string;
+  amount: number;
+  app_url: string;
+  seller_name: string;
+}): Promise<PeyPaymentLinkResult> {
+  const fallbackUrl = `${params.app_url}/pagar/${params.charge_id}`;
+  if (!isPeyLiveConfigured()) {
+    return {
+      payment_link_id: `PEY-DEMO-LINK-${params.charge_id.slice(-6).toUpperCase()}`,
+      checkout_url: fallbackUrl,
+      mode: "demo",
+    };
+  }
+
+  const res = await peyFetch("/payment-link/create", {
+    method: "POST",
+    body: {
+      amount: params.amount,
+      successUrl: `${fallbackUrl}?paid=1`,
+      backUrl: fallbackUrl,
+      hasTip: false,
+      clientReferenceId: params.charge_id,
+      metadata: {
+        charge_id: params.charge_id,
+        seller_name: params.seller_name.slice(0, 100),
+        channel: "soundbox-codi-mx",
+      },
+    },
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(
+      `Pey Payment Link error (${res.status}): ${errText || res.statusText}`
+    );
+  }
+
+  const data = (await res.json()) as { id?: string; url?: string };
+  if (!data.id || !data.url) {
+    throw new Error("Respuesta inesperada de Pey POST /payment-link/create");
+  }
+
+  return {
+    payment_link_id: String(data.id),
+    checkout_url: String(data.url),
+    mode: "live",
+  };
 }
 
 /**
@@ -73,50 +216,18 @@ export async function createPeyCodiCharge(params: {
     };
   }
 
-  const baseUrl = getPeyBaseUrl();
-  const apiKey = process.env.PEY_API_KEY!;
-  const numRef = buildNumericReference(params.charge_id);
-  const safeConcept = params.concept.trim().slice(0, 40) || "Cobro en mostrador";
-  const metadata = {
-    charge_id: params.charge_id,
-    seller_name: params.seller_name.slice(0, 100),
-    channel: "soundbox-codi-mx",
-  };
-
   if (params.phoneNumber && /^[0-9]{10}$/.test(params.phoneNumber)) {
-    const pnRes = await fetch(`${baseUrl}/codi/pn`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        amount: params.amount,
-        phoneNumber: params.phoneNumber,
-        concept: safeConcept,
-        expiration: 900,
-        numRef,
-        metadata,
-      }),
-      signal: AbortSignal.timeout(9000),
+    const push = await sendPeyPushNotification({
+      charge_id: params.charge_id,
+      amount: params.amount,
+      phoneNumber: params.phoneNumber,
+      concept: params.concept,
+      seller_name: params.seller_name,
     });
-
-    if (!pnRes.ok) {
-      const errText = await pnRes.text().catch(() => "");
-      throw new Error(
-        `Pey Push Notification error (${pnRes.status}): ${errText || pnRes.statusText}`
-      );
-    }
-
-    const pnData = (await pnRes.json()) as {
-      transactionId?: string;
-      codiId?: string;
-    };
 
     return {
       charge_id: params.charge_id,
-      pey_reference: String(pnData.transactionId || pnData.codiId || params.charge_id),
+      pey_reference: push.transaction_id,
       qr_payload: paymentUrl,
       payment_url: paymentUrl,
       expires_at: expiresAt,
@@ -124,22 +235,21 @@ export async function createPeyCodiCharge(params: {
     };
   }
 
-  const response = await fetch(`${baseUrl}/codi/qr`, {
+  const safeConcept = params.concept.trim().slice(0, 40) || "Cobro en mostrador";
+  const response = await peyFetch("/codi/qr", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
+    body: {
       amount: params.amount,
       concept: safeConcept,
       expiration: 900,
-      numRef,
+      numRef: buildNumericReference(params.charge_id),
       generateImage: false,
-      metadata,
-    }),
-    signal: AbortSignal.timeout(9000),
+      metadata: {
+        charge_id: params.charge_id,
+        seller_name: params.seller_name.slice(0, 100),
+        channel: "soundbox-codi-mx",
+      },
+    },
   });
 
   if (!response.ok) {
@@ -169,8 +279,8 @@ export async function createPeyCodiCharge(params: {
 }
 
 /**
- * Consulta estatus real de una transacción o QR CoDi en Pey para reconciliación offline:
- * - ULID de 26 caracteres (Push Notification) -> GET /transaction/{id}
+ * Consulta estatus real de una transacción, Payment Link o QR CoDi en Pey para reconciliación:
+ * - ULID de 26 caracteres -> GET /transaction/{id} o fallback GET /payment-link/{id}
  * - IDC de QR CoDi -> GET /transaction/codi/qr/{id}
  */
 export async function fetchPeyChargeStatus(
@@ -185,57 +295,63 @@ export async function fetchPeyChargeStatus(
     return { status: null };
   }
 
-  const baseUrl = getPeyBaseUrl();
-  const apiKey = process.env.PEY_API_KEY!;
   const isUlid = /^[0-9A-HJKMNP-TV-Z]{26}$/.test(peyReference);
 
   try {
     if (isUlid) {
-      const res = await fetch(
-        `${baseUrl}/transaction/${encodeURIComponent(peyReference)}`,
-        {
-          method: "GET",
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          signal: AbortSignal.timeout(7000),
-        }
-      );
+      const res = await peyFetch(`/transaction/${encodeURIComponent(peyReference)}`, {
+        timeoutMs: 7000,
+      });
 
-      if (!res.ok) return { status: null };
-      const txn = (await res.json()) as {
+      if (res.ok) {
+        const txn = (await res.json()) as {
+          id?: string;
+          status?: string;
+          datePaid?: number;
+        };
+
+        const rawStatus = String(txn.status ?? "").toUpperCase();
+        if (rawStatus === "PAID") {
+          return {
+            status: "PAID",
+            paid_at: txn.datePaid
+              ? new Date(txn.datePaid * 1000).toISOString()
+              : new Date().toISOString(),
+            pey_reference: txn.id || peyReference,
+          };
+        }
+        if (rawStatus === "FAILED" || rawStatus === "CANCELLED") {
+          return { status: "FAILED" };
+        }
+        return { status: "PENDING" };
+      }
+
+      const linkRes = await peyFetch(`/payment-link/${encodeURIComponent(peyReference)}`, {
+        timeoutMs: 7000,
+      });
+      if (!linkRes.ok) return { status: null };
+      const link = (await linkRes.json()) as {
         id?: string;
         status?: string;
-        datePaid?: number;
+        transactions?: Array<{ transactionId?: string; datePaid?: number }>;
       };
-
-      const rawStatus = String(txn.status ?? "").toUpperCase();
-      if (rawStatus === "PAID") {
+      const linkStatus = String(link.status ?? "").toUpperCase();
+      if (linkStatus === "PAID") {
+        const firstTxn = link.transactions?.[0];
         return {
           status: "PAID",
-          paid_at: txn.datePaid
-            ? new Date(txn.datePaid * 1000).toISOString()
+          paid_at: firstTxn?.datePaid
+            ? new Date(firstTxn.datePaid * 1000).toISOString()
             : new Date().toISOString(),
-          pey_reference: txn.id || peyReference,
+          pey_reference: firstTxn?.transactionId || link.id || peyReference,
         };
-      }
-      if (rawStatus === "FAILED" || rawStatus === "CANCELLED") {
-        return { status: "FAILED" };
       }
       return { status: "PENDING" };
     }
 
-    const res = await fetch(
-      `${baseUrl}/transaction/codi/qr/${encodeURIComponent(peyReference)}`,
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        signal: AbortSignal.timeout(7000),
-      }
+    const res = await peyFetch(
+      `/transaction/codi/qr/${encodeURIComponent(peyReference)}`,
+      { timeoutMs: 7000 }
     );
 
     if (!res.ok) return { status: null };

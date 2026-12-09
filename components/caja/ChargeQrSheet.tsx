@@ -28,6 +28,7 @@ export function ChargeQrSheet({
   onChargeUpdated,
 }: ChargeQrSheetProps) {
   const [charge, setCharge] = useState<Charge>(initialCharge);
+  const [qrMode, setQrMode] = useState<"camera" | "bank">("camera");
   const [qrSvg, setQrSvg] = useState<string>("");
   const [simulating, setSimulating] = useState(false);
   const [reconciling, setReconciling] = useState(false);
@@ -47,8 +48,11 @@ export function ChargeQrSheet({
     [announcedLocally, onChargeUpdated]
   );
 
+  const activeQrContent =
+    qrMode === "camera" ? charge.payment_url : charge.qr_payload;
+
   useEffect(() => {
-    QRCode.toString(charge.qr_payload, {
+    QRCode.toString(activeQrContent, {
       type: "svg",
       width: 240,
       margin: 3,
@@ -57,7 +61,7 @@ export function ChargeQrSheet({
     })
       .then(setQrSvg)
       .catch(() => setQrSvg(""));
-  }, [charge.qr_payload]);
+  }, [activeQrContent]);
 
   useEffect(() => {
     const updateTimer = () => {
@@ -348,7 +352,32 @@ export function ChargeQrSheet({
             {amountToSpanishWords(charge.amount)}
           </p>
 
-          <div className="mx-auto mt-4 inline-block rounded-3xl border-2 border-[#E4D9FC] bg-white p-3">
+          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F3EEFF] p-1 text-xs font-extrabold">
+            <button
+              type="button"
+              onClick={() => setQrMode("camera")}
+              className={`rounded-xl px-2 py-2 transition ${
+                qrMode === "camera"
+                  ? "bg-white text-[#4C1D95] shadow-sm"
+                  : "text-[#5E4B7B]"
+              }`}
+            >
+              📷 Cámara normal
+            </button>
+            <button
+              type="button"
+              onClick={() => setQrMode("bank")}
+              className={`rounded-xl px-2 py-2 transition ${
+                qrMode === "bank"
+                  ? "bg-white text-[#4C1D95] shadow-sm"
+                  : "text-[#5E4B7B]"
+              }`}
+            >
+              🏦 App del banco
+            </button>
+          </div>
+
+          <div className="mx-auto mt-3 inline-block rounded-3xl border-2 border-[#E4D9FC] bg-white p-3">
             {qrSvg ? (
               <div
                 className="h-[210px] w-[210px]"
@@ -362,8 +391,12 @@ export function ChargeQrSheet({
           </div>
 
           <div className="mt-4 space-y-1.5 rounded-2xl bg-[#F3EEFF] p-3 text-left text-sm font-bold text-[#3B146B]">
-            <p>1. Tu cliente lo escanea desde su app del banco.</p>
-            <p>2. Tu celular te avisará en voz alta cuando caiga el dinero.</p>
+            <p>
+              {qrMode === "camera"
+                ? "1. Tu cliente apunta la cámara normal de su celular y toca el enlace."
+                : "1. Tu cliente lo escanea desde la sección CoDi de su app bancaria."}
+            </p>
+            <p>2. Tu bocina y tu pantalla te avisarán cuando caiga el dinero.</p>
           </div>
         </div>
 

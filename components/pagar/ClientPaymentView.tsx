@@ -4,14 +4,19 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import {
   CheckCircle2,
+  ChevronDown,
   Clock,
   Copy,
+  ExternalLink,
   MessageCircle,
+  Send,
   ShieldAlert,
   Smartphone,
 } from "lucide-react";
 import { amountToSpanishWords, formatMxn } from "@/lib/spanish-amount";
 import type { Charge } from "@/lib/types";
+
+const PHONE_STORAGE_KEY = "soundbox_codi_client_phone";
 
 export function ClientPaymentView({
   initialCharge,
@@ -20,13 +25,29 @@ export function ClientPaymentView({
 }) {
   const [charge, setCharge] = useState<Charge>(initialCharge);
   const [qrSvg, setQrSvg] = useState<string>("");
+  const [phone, setPhone] = useState<string>("");
+  const [pushSending, setPushSending] = useState(false);
+  const [pushSent, setPushSent] = useState(false);
+  const [linkLoading, setLinkLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [payingDemo, setPayingDemo] = useState(false);
 
   useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(PHONE_STORAGE_KEY);
+      if (saved && /^[0-9]{10}$/.test(saved)) {
+        setPhone(saved);
+      }
+    } catch {
+      // Almacenamiento bloqueado en navegación privada
+    }
+  }, []);
+
+  useEffect(() => {
     QRCode.toString(charge.qr_payload, {
       type: "svg",
-      width: 220,
+      width: 210,
       margin: 3,
       errorCorrectionLevel: "M",
       color: { dark: "#1F1235", light: "#FFFFFF" },
@@ -38,8 +59,26 @@ export function ClientPaymentView({
   useEffect(() => {
     if (charge.status === "PAID" || charge.status === "EXPIRED") return;
 
+    let tick = 0;
     const timer = setInterval(async () => {
+      tick += 1;
       try {
+        if (charge.mode === "live" && tick % 2 === 0) {
+          const recRes = await fetch("/api/v1/reconcile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ charge_id: charge.charge_id }),
+          });
+          if (recRes.ok) {
+            const recData = (await recRes.json()) as { reconciled?: Charge[] };
+            const next = recData.reconciled?.[0];
+            if (next && next.status !== charge.status) {
+              setCharge(next);
+              return;
+            }
+          }
+        }
+
         const res = await fetch(
           `/api/v1/charges/create?charge_id=${encodeURIComponent(
             charge.charge_id
@@ -56,7 +95,87 @@ export function ClientPaymentView({
     }, 2500);
 
     return () => clearInterval(timer);
-  }, [charge.charge_id, charge.status]);
+  }, [charge.charge_id, charge.mode, charge.status]);
+
+  const sendPushToMyBank = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const digits = phone.replace(/\D/g, "");
+    if (!/^[0-9]{10}$/.test(digits)) {
+      setActionError("Escribe tu número celular de 10 dígitos.");
+      return;
+    }
+
+    setActionError(null);
+    setPushSending(true);
+    try {
+      try {
+        window.localStorage.setItem(PHONE_STORAGE_KEY, digits);
+      } catch {
+        // Ignorar
+      }
+
+      const res = await fetch("/api/v1/charges/push", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          charge_id: charge.charge_id,
+          phoneNumber: digits,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        already_paid?: boolean;
+        charge?: Charge;
+        error?: string;
+      };
+      if (!res.ok) {
+        setActionError(data.error || "No se pudo enviar el cobro a tu banco.");
+        return;
+      }
+      if (data.already_paid && data.charge) {
+        setCharge(data.charge);
+        return;
+      }
+      setPushSent(true);
+    } catch {
+      setActionError("Error de red al enviar notificación CoDi.");
+    } finally {
+      setPushSending(false);
+    }
+  };
+
+  const openPeyCheckout = async () => {
+    setActionError(null);
+    setLinkLoading(true);
+    try {
+      const res = await fetch("/api/v1/charges/payment-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ charge_id: charge.charge_id }),
+      });
+      const data = (await res.json()) as {
+        checkout_url?: string;
+        already_paid?: boolean;
+        charge?: Charge;
+        error?: string;
+      };
+      if (!res.ok) {
+        setActionError(data.error || "No se pudo abrir la pasarela Pey.");
+        return;
+      }
+      if (data.already_paid && data.charge) {
+        setCharge(data.charge);
+        return;
+      }
+      if (data.checkout_url) {
+        window.location.href = data.checkout_url;
+      }
+    } catch {
+      setActionError("Error de red al generar la liga de pago.");
+    } finally {
+      setLinkLoading(false);
+    }
+  };
 
   const copyReference = async () => {
     try {
@@ -162,55 +281,132 @@ export function ClientPaymentView({
         </p>
       </header>
 
-      <div className="my-4 flex flex-col items-center px-5">
-        <div className="rounded-3xl border-2 border-[#DDD0FA] bg-white p-4 shadow-lg">
-          {qrSvg ? (
-            <div
-              className="h-[210px] w-[210px]"
-              dangerouslySetInnerHTML={{ __html: qrSvg }}
+      <main className="my-4 space-y-3 px-5">
+        {/* Opción 1: Cero fricción en el mismo celular — Push CoDi directo a su banco */}
+        <form
+          onSubmit={sendPushToMyBank}
+          className="rounded-3xl border-2 border-[#DDD0FA] bg-white p-4 shadow-lg shadow-purple-900/5"
+        >
+          <p className="text-sm font-black text-[#1F1235]">
+            Pagar desde este mismo celular (CoDi)
+          </p>
+          <p className="mt-0.5 text-xs font-medium text-[#5E4B7B]">
+            Te enviamos el cobro directo a tu app del banco (BBVA, Santander,
+            Banorte, Nu, Mercado Pago, Spin, etc.).
+          </p>
+
+          <label className="mt-3 block text-xs font-extrabold text-[#4C1D95]">
+            Tu número celular (10 dígitos)
+            <input
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              maxLength={10}
+              placeholder="Ej. 5512345678"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+              className="mt-1.5 w-full rounded-2xl border-2 border-[#DDD0FA] bg-[#FAF8FF] px-4 py-3.5 text-lg font-black tracking-wider text-[#1F1235] outline-none focus:border-[#7C3AED]"
             />
-          ) : (
-            <div className="flex h-[210px] w-[210px] items-center justify-center text-sm font-bold text-[#5E4B7B]">
-              Cargando cuadro...
+          </label>
+
+          <button
+            type="submit"
+            disabled={pushSending}
+            className="bg-purple-cta tap-target mt-3 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-4 text-base font-black text-white shadow-md active:scale-[0.98]"
+          >
+            <Send className="h-5 w-5" />
+            <span>
+              {pushSending
+                ? "Enviando a tu banco..."
+                : pushSent
+                  ? "Volver a enviar cobro a mi banco"
+                  : "Enviar cobro a mi app del banco"}
+            </span>
+          </button>
+
+          {pushSent && (
+            <div className="mt-3 rounded-2xl border border-[#6EE7B7] bg-[#ECFDF5] p-3 text-xs font-bold text-[#047857]">
+              📲 ¡Listo! Revisa la notificación en tu celular, entra a tu app
+              del banco y autoriza el pago de {formatMxn(charge.amount)}.
             </div>
           )}
-        </div>
-        <p className="mt-3 max-w-xs text-center text-sm font-semibold text-[#5E4B7B]">
-          Abre la app de tu banco en México (BBVA, Santander, Banorte, Nu,
-          Mercado Pago, etc.) y escanea este código.
-        </p>
-      </div>
 
-      <div className="space-y-2.5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          onClick={copyReference}
-          className="tap-target flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#DDD0FA] bg-white px-4 py-3.5 text-sm font-extrabold text-[#5F259F]"
-        >
-          <Copy className="h-4 w-4" />
-          <span>
-            {copied
-              ? "¡Referencia copiada!"
-              : `Copiar número de referencia`}
-          </span>
-        </button>
+          {actionError && (
+            <div className="mt-3 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs font-bold text-[#B91C1C]">
+              {actionError}
+            </div>
+          )}
+        </form>
+
+        {/* Opción 2: Pasarela rápida alojada por Pey */}
+        {charge.mode === "live" && (
+          <button
+            type="button"
+            disabled={linkLoading}
+            onClick={openPeyCheckout}
+            className="tap-target flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#C4B5FD] bg-white px-4 py-3.5 text-sm font-black text-[#4C1D95] active:scale-[0.98]"
+          >
+            <ExternalLink className="h-4 w-4" />
+            <span>
+              {linkLoading
+                ? "Abriendo pasarela Pey..."
+                : "Pagar en pasarela rápida Pey"}
+            </span>
+          </button>
+        )}
+
+        {/* Opción 3: QR CoDi bancario para escanear desde otro teléfono */}
+        <details className="rounded-2xl border border-[#DDD0FA] bg-white p-3">
+          <summary className="flex cursor-pointer items-center justify-between text-xs font-extrabold text-[#5E4B7B]">
+            <span>¿Vas a escanear desde otro teléfono o app del banco?</span>
+            <ChevronDown className="h-4 w-4" />
+          </summary>
+
+          <div className="mt-3 flex flex-col items-center">
+            <div className="rounded-2xl border border-[#E4D9FC] bg-white p-3">
+              {qrSvg ? (
+                <div
+                  className="h-[200px] w-[200px]"
+                  dangerouslySetInnerHTML={{ __html: qrSvg }}
+                />
+              ) : (
+                <div className="flex h-[200px] w-[200px] items-center justify-center text-xs font-bold text-[#5E4B7B]">
+                  Cargando cuadro...
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={copyReference}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#DDD0FA] bg-[#FAF8FF] px-3 py-2.5 text-xs font-extrabold text-[#5F259F]"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              <span>
+                {copied ? "¡Referencia copiada!" : "Copiar número de referencia"}
+              </span>
+            </button>
+          </div>
+        </details>
 
         {charge.mode === "demo" && (
           <button
             type="button"
             disabled={payingDemo}
             onClick={approveDemoPayment}
-            className="bg-purple-cta tap-target flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-4 text-base font-black text-white shadow-lg active:scale-[0.98]"
+            className="tap-target flex w-full items-center justify-center gap-2 rounded-2xl bg-[#ECFDF5] px-4 py-3.5 text-sm font-black text-[#047857] ring-1 ring-[#6EE7B7] active:scale-[0.98]"
           >
-            <Smartphone className="h-5 w-5" />
+            <Smartphone className="h-4 w-4" />
             <span>
-              {payingDemo
-                ? "Confirmando pago..."
-                : "Probar Pago (Demo)"}
+              {payingDemo ? "Confirmando pago..." : "Probar Pago (Demo)"}
             </span>
           </button>
         )}
-      </div>
+      </main>
+
+      <footer className="px-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-[11px] font-semibold text-[#6E5C8A]">
+        Al autorizar el pago en tu banco, esta pantalla y la bocina del puesto
+        se confirman al instante.
+      </footer>
     </div>
   );
 }
