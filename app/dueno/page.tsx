@@ -20,18 +20,18 @@ function friendlyStatus(status: ChargeStatus): {
   if (status === "PAID") {
     return {
       label: "Pagado",
-      badgeClass: "bg-[#ECFDF5] text-[#047857] ring-1 ring-[#6EE7B7]",
+      badgeClass: "bg-[#ECFDF5] text-[#059669]",
     };
   }
   if (status === "EXPIRED" || status === "FAILED") {
     return {
       label: "No pagado",
-      badgeClass: "bg-[#FEF2F2] text-[#B91C1C] ring-1 ring-[#FECACA]",
+      badgeClass: "bg-[#FEF2F2] text-[#DC2626]",
     };
   }
   return {
     label: "En espera",
-    badgeClass: "bg-[#FFFBEB] text-[#B45309] ring-1 ring-[#FCD34D]",
+    badgeClass: "bg-[#FFFBEB] text-[#B45309]",
   };
 }
 
@@ -64,167 +64,190 @@ export default function PanelDuenoPage() {
         `Resumen de ventas de hoy — Taquería El Paisa\n` +
           `Dinero recibido: ${formatMxn(summary.total_paid_mxn)}\n` +
           `Ventas pagadas: ${summary.paid_count}\n` +
-          `Dinero extra ahorrado en comisiones: ${formatMxn(
-            summary.saved_vs_terminal_mxn
-          )}`
+          `Ahorro en comisiones: ${formatMxn(summary.saved_vs_terminal_mxn)}`
       )}`
     : "#";
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="bg-purple-header flex items-center justify-between px-4 py-4 text-white shadow-md">
+    <div className="flex flex-col gap-5 px-4 pt-6 pb-8">
+      {/* Cabecera minimalista */}
+      <header className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-purple-100">
-            Resumen del Negocio
+          <p className="text-xs font-bold uppercase tracking-wider text-[#5F259F]">
+            Taquería El Paisa
           </p>
-          <h1 className="text-xl font-black">Mis Ventas de Hoy</h1>
+          <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#111827]">
+            Mis Ventas
+          </h1>
         </div>
 
         <button
           type="button"
           onClick={loadSummary}
           aria-label="Actualizar ventas"
-          className="flex h-11 items-center gap-1.5 rounded-full bg-white/20 px-3.5 text-xs font-extrabold text-white active:scale-95"
+          className="card-clean flex h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold text-[#374151] transition active:scale-95"
         >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           <span>Actualizar</span>
         </button>
       </header>
 
-      <div className="flex flex-col gap-4 px-4">
-        {/* Tarjeta principal con gradiente morado */}
-        <section className="bg-purple-cta rounded-3xl p-5 text-white shadow-xl shadow-purple-700/20">
-          <p className="text-sm font-bold text-purple-100">
-            Dinero recibido hoy (0% comisión)
+      {/* Tarjeta principal blanca estilo Clip */}
+      <section className="card-clean rounded-3xl p-5">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-bold text-[#6B7280]">
+            Dinero recibido hoy
           </p>
-          <p className="mt-1 text-5xl font-black tracking-tight">
-            {summary ? formatMxn(summary.total_paid_mxn) : "$0"}
+          <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-extrabold text-[#059669]">
+            0% comisión CoDi®
+          </span>
+        </div>
+
+        <p className="mt-2 text-4xl font-black tracking-tight text-[#111827]">
+          {summary ? formatMxn(summary.total_paid_mxn) : "$0"}
+        </p>
+
+        <div className="mt-4 grid grid-cols-3 divide-x divide-[#ECEEF2] rounded-2xl bg-[#F9FAFB] py-3 text-center">
+          <div>
+            <p className="text-[11px] font-semibold text-[#6B7280]">Pagadas</p>
+            <p className="mt-0.5 text-lg font-black text-[#111827]">
+              {summary?.paid_count ?? 0}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold text-[#6B7280]">
+              En espera
+            </p>
+            <p className="mt-0.5 text-lg font-black text-[#111827]">
+              {summary?.pending_count ?? 0}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold text-[#6B7280]">Promedio</p>
+            <p className="mt-0.5 text-lg font-black text-[#111827]">
+              {summary ? formatMxn(summary.average_ticket_mxn) : "$0"}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Tarjeta de ahorro */}
+      <section className="card-clean flex items-center gap-3.5 rounded-2xl p-4">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#059669]">
+          <PiggyBank className="h-5 w-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold text-[#6B7280]">
+            Ahorro estimado vs terminal bancaria
           </p>
+          <p className="text-xl font-black text-[#059669]">
+            {summary ? formatMxn(summary.saved_vs_terminal_mxn) : "$0"}
+          </p>
+        </div>
+      </section>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-white/15 p-3 text-center">
-            <div>
-              <p className="text-xs font-semibold text-purple-100">Pagadas</p>
-              <p className="text-xl font-black">{summary?.paid_count ?? 0}</p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-purple-100">En espera</p>
-              <p className="text-xl font-black">
-                {summary?.pending_count ?? 0}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-purple-100">Promedio</p>
-              <p className="text-xl font-black">
-                {summary ? formatMxn(summary.average_ticket_mxn) : "$0"}
-              </p>
-            </div>
-          </div>
-        </section>
+      {/* Ventas por persona */}
+      <section className="card-clean rounded-2xl p-4">
+        <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#111827]">
+          <Users className="h-4 w-4 text-[#5F259F]" />
+          <span>Ventas por persona</span>
+        </div>
 
-        {/* Tarjeta lavanda de ahorro real */}
-        <section className="bg-lavender-pill flex items-center justify-between rounded-3xl border border-[#C4B5FD] p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#5F259F] text-white">
-              <PiggyBank className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-xs font-extrabold text-[#4C1D95]">
-                Hoy ahorraste en comisiones
-              </p>
-              <p className="text-2xl font-black text-[#1F1235]">
-                {summary ? formatMxn(summary.saved_vs_terminal_mxn) : "$0"}
-              </p>
-              <p className="text-[11px] font-semibold text-[#5E4B7B]">
-                Todo el dinero entra directo a tu cuenta
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Quién atendió */}
-        <section className="rounded-3xl border border-[#DDD0FA] bg-white p-4 shadow-sm">
-          <div className="mb-3 flex items-center gap-2 text-sm font-black text-[#3B146B]">
-            <Users className="h-5 w-5 text-[#7C3AED]" />
-            <span>Ventas por persona</span>
-          </div>
-          <div className="space-y-2">
-            {summary?.seller_breakdown.map((seller) => (
+        <div className="divide-y divide-[#F3F4F6]">
+          {summary?.seller_breakdown && summary.seller_breakdown.length > 0 ? (
+            summary.seller_breakdown.map((seller) => (
               <div
                 key={seller.seller_name}
-                className="flex items-center justify-between rounded-2xl bg-[#FAF8FF] px-3.5 py-3 ring-1 ring-[#EAE2FC]"
+                className="flex items-center justify-between py-2.5 first:pt-1 last:pb-1"
               >
                 <div>
-                  <p className="text-base font-extrabold text-[#1F1235]">
+                  <p className="text-sm font-bold text-[#111827]">
                     {seller.seller_name}
                   </p>
-                  <p className="text-xs font-semibold text-[#5E4B7B]">
-                    {seller.paid_count} cobro(s) recibido(s)
+                  <p className="text-xs font-medium text-[#6B7280]">
+                    {seller.paid_count}{" "}
+                    {seller.paid_count === 1 ? "cobro" : "cobros"}
                   </p>
                 </div>
-                <p className="text-lg font-black text-[#5F259F]">
+                <p className="text-base font-black text-[#111827]">
                   {formatMxn(seller.total_mxn)}
                 </p>
               </div>
-            ))}
-          </div>
-        </section>
+            ))
+          ) : (
+            <p className="py-2 text-xs font-medium text-[#6B7280]">
+              Sin ventas registradas todavía hoy.
+            </p>
+          )}
+        </div>
+      </section>
 
-        {/* Lista clara de últimos cobros */}
-        <section className="rounded-3xl border border-[#DDD0FA] bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-black text-[#3B146B]">
-            Últimos cobros
-          </h2>
-          <div className="space-y-2.5">
-            {summary?.charges.slice(0, 12).map((ch) => {
+      {/* Lista de últimos cobros */}
+      <section className="card-clean rounded-2xl p-4">
+        <h2 className="mb-3 text-sm font-bold text-[#111827]">
+          Últimos movimientos
+        </h2>
+
+        <div className="divide-y divide-[#F3F4F6]">
+          {summary?.charges && summary.charges.length > 0 ? (
+            summary.charges.slice(0, 12).map((ch) => {
               const badge = friendlyStatus(ch.status);
               return (
                 <div
                   key={ch.charge_id}
-                  className="flex items-center justify-between rounded-2xl bg-[#FAF8FF] px-3.5 py-3 ring-1 ring-[#EAE2FC]"
+                  className="flex items-center justify-between py-3 first:pt-1 last:pb-1"
                 >
-                  <div className="min-w-0 pr-2">
+                  <div className="min-w-0 pr-3">
                     <div className="flex items-center gap-2">
                       {ch.status === "PAID" ? (
-                        <CheckCircle2 className="h-5 w-5 shrink-0 text-[#059669]" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
                       ) : ch.status === "EXPIRED" || ch.status === "FAILED" ? (
-                        <ShieldAlert className="h-5 w-5 shrink-0 text-[#DC2626]" />
+                        <ShieldAlert className="h-4 w-4 shrink-0 text-[#DC2626]" />
                       ) : (
-                        <Clock className="h-5 w-5 shrink-0 text-[#D97706]" />
+                        <Clock className="h-4 w-4 shrink-0 text-[#D97706]" />
                       )}
-                      <p className="truncate text-sm font-extrabold text-[#1F1235]">
+                      <p className="truncate text-sm font-bold text-[#111827]">
                         {ch.concept}
                       </p>
                     </div>
-                    <p className="mt-0.5 pl-7 text-xs font-medium text-[#5E4B7B]">
-                      {ch.seller_name}
+                    <p className="mt-0.5 pl-6 text-xs font-medium text-[#6B7280]">
+                      {ch.seller_name} ·{" "}
+                      {new Date(ch.created_at).toLocaleTimeString("es-MX", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-base font-black text-[#1F1235]">
+                  <div className="shrink-0 text-right">
+                    <p className="text-sm font-black text-[#111827]">
                       {formatMxn(ch.amount)}
                     </p>
                     <span
-                      className={`mt-0.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${badge.badgeClass}`}
+                      className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${badge.badgeClass}`}
                     >
                       {badge.label}
                     </span>
                   </div>
                 </div>
               );
-            })}
-          </div>
-        </section>
+            })
+          ) : (
+            <p className="py-2 text-xs font-medium text-[#6B7280]">
+              Tus cobros aparecerán aquí conforme se confirmen.
+            </p>
+          )}
+        </div>
+      </section>
 
-        <a
-          href={shareSummaryUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="bg-purple-cta tap-target flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-4 text-base font-black text-white shadow-lg active:scale-[0.98]"
-        >
-          <MessageCircle className="h-5 w-5" />
-          <span>Mandar resumen por WhatsApp</span>
-        </a>
-      </div>
+      <a
+        href={shareSummaryUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="bg-purple-cta tap-target flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-extrabold text-white shadow-md shadow-purple-700/15 active:scale-[0.98]"
+      >
+        <MessageCircle className="h-4 w-4" />
+        <span>Mandar resumen por WhatsApp</span>
+      </a>
     </div>
   );
 }

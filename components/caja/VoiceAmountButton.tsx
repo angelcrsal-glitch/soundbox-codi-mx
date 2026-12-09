@@ -109,33 +109,33 @@ export function VoiceAmountButton({
         type="button"
         onClick={startListening}
         disabled={listening || !supported}
-        className={`tap-target flex w-full items-center justify-center gap-3 rounded-2xl px-4 py-3 text-base font-extrabold transition-all ${
+        className={`tap-target flex w-full items-center justify-center gap-2.5 rounded-full px-4 py-3 text-sm font-bold transition-all ${
           listening
-            ? "animate-pulse bg-[#7C3AED] text-white shadow-lg shadow-purple-500/30"
+            ? "animate-pulse bg-[#5F259F] text-white shadow-md shadow-purple-700/20"
             : supported
-            ? "bg-lavender-pill border-2 border-[#C4B5FD] text-[#4C1D95] active:scale-[0.98]"
-            : "border border-[#E4D9FC] bg-[#F3EEFF] text-[#5E4B7B]"
+            ? "card-clean text-[#111827] active:scale-[0.98]"
+            : "border border-[#ECEEF2] bg-[#F3F4F6] text-[#6B7280]"
         }`}
       >
         {listening ? (
           <>
-            <Mic className="h-6 w-6" />
+            <Mic className="h-5 w-5" />
             <span>Te estoy escuchando...</span>
           </>
         ) : supported ? (
           <>
-            <Mic className="h-6 w-6 text-[#5F259F]" />
-            <span>Tocar y Decir Monto (ej. &quot;85 pesos&quot;)</span>
+            <Mic className="h-5 w-5 text-[#5F259F]" />
+            <span>Dictar monto por voz</span>
           </>
         ) : (
           <>
-            <MicOff className="h-5 w-5" />
-            <span>Escribe el monto con los números de abajo</span>
+            <MicOff className="h-4 w-4" />
+            <span>Usa el teclado para ingresar el monto</span>
           </>
         )}
       </button>
       {feedback && (
-        <p className="text-center text-sm font-bold text-[#5F259F]">
+        <p className="text-center text-xs font-bold text-[#5F259F]">
           {feedback}
         </p>
       )}

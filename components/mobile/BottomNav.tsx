@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Calculator, ClipboardList, Volume2 } from "lucide-react";
+import { Home, QrCode, ReceiptText, Volume2 } from "lucide-react";
 
-const NAV_ITEMS = [
-  { href: "/caja", label: "Cobrar", icon: Calculator },
-  { href: "/dueno", label: "Mis Ventas", icon: ClipboardList },
-  { href: "/hardware", label: "Bocina", icon: Volume2 },
+const TABS = [
+  { href: "/", label: "Inicio", icon: Home, primary: false },
+  { href: "/caja", label: "Cobrar", icon: QrCode, primary: true },
+  { href: "/dueno", label: "Ventas", icon: ReceiptText, primary: false },
+  { href: "/hardware", label: "Bocina", icon: Volume2, primary: false },
 ];
 
 export function BottomNav() {
@@ -19,27 +20,48 @@ export function BottomNav() {
 
   return (
     <nav
-      aria-label="Menú principal"
-      className="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-md border-t-2 border-[#E4D9FC] bg-white/95 shadow-[0_-6px_20px_rgba(95,37,159,0.08)] backdrop-blur-md pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      aria-label="Navegación principal"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))]"
     >
-      <div className="grid grid-cols-3 gap-1.5 px-3 pt-2">
-        {NAV_ITEMS.map((item) => {
+      <div className="pointer-events-auto flex items-center justify-between gap-1 rounded-full border border-[#ECEEF2] bg-white/95 px-2.5 py-1.5 shadow-[0_10px_30px_rgba(17,24,39,0.10)] backdrop-blur-md">
+        {TABS.map((tab) => {
+          const Icon = tab.icon;
           const active =
-            pathname === item.href ||
-            (item.href === "/caja" && pathname === "/");
-          const Icon = item.icon;
+            tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
+
+          if (tab.primary) {
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                className={`flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition active:scale-95 ${
+                  active
+                    ? "bg-purple-cta text-white shadow-md shadow-purple-700/25"
+                    : "bg-[#5F259F] text-white shadow-sm shadow-purple-700/20"
+                }`}
+              >
+                <Icon className="h-4 w-4 stroke-[2.4]" />
+                <span>{tab.label}</span>
+              </Link>
+            );
+          }
+
           return (
             <Link
-              key={item.href}
-              href={item.href}
-              className={`flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-2xl text-sm font-extrabold transition-all ${
+              key={tab.href}
+              href={tab.href}
+              className={`flex min-h-[46px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[11px] font-bold transition active:scale-95 ${
                 active
-                  ? "bg-lavender-pill text-[#5F259F] ring-2 ring-[#A78BFA]/60"
-                  : "text-[#5E4B7B] active:bg-[#F3EEFF]"
+                  ? "bg-[#F5F3FF] text-[#5F259F]"
+                  : "text-[#6B7280] hover:text-[#111827]"
               }`}
             >
-              <Icon className="h-6 w-6" strokeWidth={active ? 2.6 : 2} />
-              <span>{item.label}</span>
+              <Icon
+                className={`h-[18px] w-[18px] ${
+                  active ? "stroke-[2.5]" : "stroke-[1.9]"
+                }`}
+              />
+              <span>{tab.label}</span>
             </Link>
           );
         })}

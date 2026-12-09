@@ -11,7 +11,6 @@ import {
   MessageCircle,
   Send,
   ShieldAlert,
-  Smartphone,
 } from "lucide-react";
 import { amountToSpanishWords, formatMxn } from "@/lib/spanish-amount";
 import type { Charge } from "@/lib/types";
@@ -31,7 +30,6 @@ export function ClientPaymentView({
   const [linkLoading, setLinkLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [payingDemo, setPayingDemo] = useState(false);
 
   useEffect(() => {
     try {
@@ -186,26 +184,6 @@ export function ClientPaymentView({
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard bloqueado
-    }
-  };
-
-  const approveDemoPayment = async () => {
-    setPayingDemo(true);
-    try {
-      const res = await fetch("/api/v1/hardware/test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "simulate_paid",
-          charge_id: charge.charge_id,
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { charge?: Charge };
-        if (data.charge) setCharge(data.charge);
-      }
-    } finally {
-      setPayingDemo(false);
     }
   };
 
@@ -387,20 +365,6 @@ export function ClientPaymentView({
             </button>
           </div>
         </details>
-
-        {charge.mode === "demo" && (
-          <button
-            type="button"
-            disabled={payingDemo}
-            onClick={approveDemoPayment}
-            className="tap-target flex w-full items-center justify-center gap-2 rounded-2xl bg-[#ECFDF5] px-4 py-3.5 text-sm font-black text-[#047857] ring-1 ring-[#6EE7B7] active:scale-[0.98]"
-          >
-            <Smartphone className="h-4 w-4" />
-            <span>
-              {payingDemo ? "Confirmando pago..." : "Probar Pago (Demo)"}
-            </span>
-          </button>
-        )}
       </main>
 
       <footer className="px-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-[11px] font-semibold text-[#6E5C8A]">

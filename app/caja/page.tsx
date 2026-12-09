@@ -8,12 +8,10 @@ import {
   QrCode,
   RefreshCw,
   RotateCcw,
-  Volume2,
   WifiOff,
 } from "lucide-react";
 import { ChargeQrSheet } from "@/components/caja/ChargeQrSheet";
 import { VoiceAmountButton } from "@/components/caja/VoiceAmountButton";
-import { playCustomVoiceOnPhone } from "@/lib/browser-soundbox";
 import {
   enqueueOfflineCharge,
   getOfflineCharges,
@@ -189,32 +187,25 @@ export default function CajaRapidaPage() {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Cabecera morada limpia estilo comercio */}
-      <header className="bg-purple-header flex items-center justify-between px-4 py-3.5 text-white shadow-md">
+    <div className="flex flex-col gap-3 px-4 pt-4">
+      {/* Cabecera minimalista estilo Clip */}
+      <header className="flex items-center justify-between py-1">
         <div>
-          <p className="text-base font-black leading-tight">Taquería El Paisa</p>
-          <p className="text-xs font-semibold text-purple-100">
-            Atiende: {sellerName}
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#5F259F]">
+            Taquería El Paisa
           </p>
+          <h1 className="text-xl font-black tracking-tight text-[#111827]">
+            Cobrar · {sellerName}
+          </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            playCustomVoiceOnPhone(
-              "Bocina lista. Aquí escucharás cuando caigan tus pagos.",
-              numericAmount > 0 ? numericAmount : 85
-            )
-          }
-          className="flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-2 text-xs font-extrabold text-white active:scale-95"
-        >
-          <Volume2 className="h-4 w-4" />
-          <span>Probar voz</span>
-        </button>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1.5 text-xs font-extrabold text-[#059669]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+          <span>0% comisión</span>
+        </span>
       </header>
 
-      <div className="flex flex-col gap-3 px-4">
+      <div className="flex flex-col gap-3">
         {/* Aviso sencillo solo si falta señal o hay cobros pendientes de revisar */}
         {(offlineQueue.length > 0 || !isOnline) && (
           <div className="rounded-2xl border border-[#FCD34D] bg-[#FFFBEB] p-3 text-sm text-[#92400E]">
@@ -251,39 +242,39 @@ export default function CajaRapidaPage() {
           </div>
         )}
 
-        {/* Visor Blanco Principal — Grande y fácil de leer */}
-        <section className="rounded-3xl border-2 border-[#DDD0FA] bg-white p-4 shadow-sm">
+        {/* Visor Blanco Minimalista estilo Clip */}
+        <section className="card-clean rounded-3xl p-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-extrabold text-[#5E4B7B]">
+            <span className="text-xs font-bold text-[#6B7280]">
               ¿Cuánto vas a cobrar?
             </span>
             {rawAmount !== "0" ? (
               <button
                 type="button"
                 onClick={() => setRawAmount("0")}
-                className="inline-flex items-center gap-1 rounded-full bg-[#F3EEFF] px-3 py-1 text-xs font-extrabold text-[#5F259F]"
+                className="inline-flex items-center gap-1 rounded-full bg-[#F3F4F6] px-3 py-1 text-xs font-bold text-[#374151] active:scale-95"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Limpiar</span>
               </button>
             ) : (
-              <span className="rounded-full bg-[#F3EEFF] px-3 py-1 text-xs font-extrabold text-[#5F259F]">
-                0% comisión
+              <span className="rounded-full bg-[#F5F3FF] px-3 py-1 text-xs font-bold text-[#5F259F]">
+                CoDi®
               </span>
             )}
           </div>
 
           <div className="my-1.5 flex items-baseline justify-center gap-1">
-            <span className="text-3xl font-black text-[#7C3AED]">$</span>
-            <span className="text-6xl font-black tracking-tight text-[#1F1235]">
+            <span className="text-3xl font-black text-[#5F259F]">$</span>
+            <span className="text-6xl font-black tracking-tight text-[#111827]">
               {rawAmount}
             </span>
           </div>
 
-          <p className="min-h-[22px] text-center text-base font-extrabold capitalize text-[#5F259F]">
+          <p className="min-h-[22px] text-center text-sm font-bold capitalize text-[#5F259F]">
             {numericAmount > 0
               ? amountToSpanishWords(numericAmount)
-              : "Toca los números de abajo"}
+              : "Ingresa el monto"}
           </p>
 
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -292,13 +283,13 @@ export default function CajaRapidaPage() {
               value={concept}
               onChange={(e) => setConcept(e.target.value)}
               placeholder="¿Qué vendiste?"
-              className="rounded-xl border border-[#DDD0FA] bg-[#FAF8FF] px-3 py-2 text-sm font-semibold text-[#1F1235] focus:border-[#7C3AED] focus:outline-none"
+              className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-sm font-semibold text-[#111827] focus:border-[#5F259F] focus:bg-white focus:outline-none"
             />
             <select
               value={sellerName}
               onChange={(e) => setSellerName(e.target.value)}
               aria-label="Quién atiende"
-              className="rounded-xl border border-[#DDD0FA] bg-[#FAF8FF] px-3 py-2 text-sm font-semibold text-[#1F1235] focus:border-[#7C3AED] focus:outline-none"
+              className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-sm font-semibold text-[#111827] focus:border-[#5F259F] focus:bg-white focus:outline-none"
             >
               <option value="Carlos (Mostrador)">Carlos (Mostrador)</option>
               <option value="Ana (Barra)">Ana (Barra)</option>
@@ -307,7 +298,7 @@ export default function CajaRapidaPage() {
           </div>
         </section>
 
-        {/* Precios rápidos grandes (3x2) */}
+        {/* Precios rápidos limpios (3x2) */}
         <section aria-label="Precios rápidos">
           <div className="grid grid-cols-3 gap-2">
             {QUICK_AMOUNTS.map((amt) => {
@@ -317,10 +308,10 @@ export default function CajaRapidaPage() {
                   key={amt}
                   type="button"
                   onClick={() => handleQuickAmount(amt)}
-                  className={`min-h-[48px] rounded-2xl text-lg font-black transition-all active:scale-95 ${
+                  className={`min-h-[44px] rounded-full text-sm font-extrabold transition-all active:scale-95 ${
                     selected
-                      ? "bg-[#7C3AED] text-white shadow-md shadow-purple-600/25"
-                      : "border border-[#DDD0FA] bg-[#F3EEFF] text-[#4C1D95]"
+                      ? "bg-[#5F259F] text-white shadow-sm shadow-purple-700/20"
+                      : "card-clean text-[#111827]"
                   }`}
                 >
                   ${amt}
@@ -338,7 +329,7 @@ export default function CajaRapidaPage() {
           }}
         />
 
-        {/* Teclado tipo caja registradora real */}
+        {/* Teclado minimalista tipo calculadora */}
         <section aria-label="Números grandes">
           <div className="grid grid-cols-3 gap-2">
             {KEYPAD_KEYS.map((key) => (
@@ -346,17 +337,17 @@ export default function CajaRapidaPage() {
                 key={key}
                 type="button"
                 onClick={() => handleKeyPress(key)}
-                className="key-cashier flex items-center justify-center gap-1.5 rounded-2xl text-[#1F1235]"
+                className="key-cashier card-clean flex items-center justify-center gap-1.5 rounded-2xl text-[#111827] transition active:scale-95 active:bg-[#F3F4F6]"
               >
                 {key === "BORRAR" ? (
                   <>
-                    <Delete className="h-6 w-6 text-[#DC2626]" />
-                    <span className="text-sm font-black text-[#DC2626]">
+                    <Delete className="h-5 w-5 text-[#DC2626]" />
+                    <span className="text-sm font-bold text-[#DC2626]">
                       Borrar
                     </span>
                   </>
                 ) : (
-                  <span className="text-3xl font-black">{key}</span>
+                  <span className="text-2xl font-bold">{key}</span>
                 )}
               </button>
             ))}
@@ -364,23 +355,23 @@ export default function CajaRapidaPage() {
         </section>
 
         {errorMsg && (
-          <p className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-center text-sm font-extrabold text-[#B91C1C]">
+          <p className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-center text-sm font-bold text-[#B91C1C]">
             {errorMsg}
           </p>
         )}
 
-        {/* Botón principal gigante COBRAR + opción WhatsApp */}
-        <section className="space-y-2 pt-1">
+        {/* Botón principal COBRAR + opción WhatsApp */}
+        <section className="space-y-2 pb-4 pt-1">
           <button
             type="button"
             disabled={creating}
             onClick={() => createCharge(false)}
-            className="bg-purple-cta tap-target flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-4 text-xl font-black text-white shadow-xl shadow-purple-700/25 active:scale-[0.98] disabled:opacity-60"
+            className="bg-purple-cta tap-target flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-4 text-lg font-black text-white shadow-lg shadow-purple-700/20 active:scale-[0.98] disabled:opacity-60"
           >
-            <QrCode className="h-7 w-7" />
+            <QrCode className="h-6 w-6" />
             <span>
               {creating
-                ? "Preparando cuadro..."
+                ? "Generando QR..."
                 : `COBRAR ${numericAmount > 0 ? formatMxn(numericAmount) : ""}`}
             </span>
           </button>
@@ -389,9 +380,9 @@ export default function CajaRapidaPage() {
             type="button"
             disabled={creating}
             onClick={() => createCharge(true)}
-            className="tap-target flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#DDD0FA] bg-white px-4 py-3 text-base font-extrabold text-[#5F259F] active:bg-[#F3EEFF] disabled:opacity-60"
+            className="card-clean tap-target flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-[#374151] active:bg-[#F9FAFB] disabled:opacity-60"
           >
-            <MessageCircle className="h-5 w-5" />
+            <MessageCircle className="h-4 w-4 text-[#5F259F]" />
             <span>Enviar cobro por WhatsApp</span>
           </button>
         </section>

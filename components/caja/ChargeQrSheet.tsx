@@ -30,7 +30,6 @@ export function ChargeQrSheet({
   const [charge, setCharge] = useState<Charge>(initialCharge);
   const [qrMode, setQrMode] = useState<"camera" | "bank">("camera");
   const [qrSvg, setQrSvg] = useState<string>("");
-  const [simulating, setSimulating] = useState(false);
   const [reconciling, setReconciling] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(900);
   const [announcedLocally, setAnnouncedLocally] = useState(false);
@@ -171,30 +170,6 @@ export function ChargeQrSheet({
       }
     } finally {
       setReconciling(false);
-    }
-  };
-
-  const simulatePayment = async (
-    action: "simulate_paid" | "simulate_expired"
-  ) => {
-    setSimulating(true);
-    try {
-      const res = await fetch("/api/v1/hardware/test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          charge_id: charge.charge_id,
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { charge?: Charge };
-        if (data.charge) {
-          handleStatusTransition(data.charge);
-        }
-      }
-    } finally {
-      setSimulating(false);
     }
   };
 
@@ -342,24 +317,24 @@ export function ChargeQrSheet({
       </div>
 
       <div className="my-3 flex flex-col items-center px-5 text-center">
-        {/* Tarjeta blanca estilo standee PhonePe */}
-        <div className="w-full rounded-[2rem] border-2 border-[#DDD0FA] bg-white p-5 shadow-xl shadow-purple-900/10">
-          <p className="text-sm font-bold text-[#5E4B7B]">{charge.concept}</p>
-          <p className="mt-0.5 text-5xl font-black text-[#1F1235]">
+        {/* Tarjeta blanca minimalista para cobro QR */}
+        <div className="w-full rounded-3xl border border-[#ECEEF2] bg-white p-5 shadow-sm">
+          <p className="text-sm font-bold text-[#6B7280]">{charge.concept}</p>
+          <p className="mt-0.5 text-5xl font-black tracking-tight text-[#111827]">
             {formatMxn(charge.amount)}
           </p>
-          <p className="mt-0.5 text-sm font-extrabold capitalize text-[#5F259F]">
+          <p className="mt-0.5 text-sm font-bold capitalize text-[#5F259F]">
             {amountToSpanishWords(charge.amount)}
           </p>
 
-          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F3EEFF] p-1 text-xs font-extrabold">
+          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F3F4F6] p-1 text-xs font-extrabold">
             <button
               type="button"
               onClick={() => setQrMode("camera")}
               className={`rounded-xl px-2 py-2 transition ${
                 qrMode === "camera"
-                  ? "bg-white text-[#4C1D95] shadow-sm"
-                  : "text-[#5E4B7B]"
+                  ? "bg-white text-[#111827] shadow-sm"
+                  : "text-[#6B7280]"
               }`}
             >
               📷 Cámara normal
@@ -369,32 +344,32 @@ export function ChargeQrSheet({
               onClick={() => setQrMode("bank")}
               className={`rounded-xl px-2 py-2 transition ${
                 qrMode === "bank"
-                  ? "bg-white text-[#4C1D95] shadow-sm"
-                  : "text-[#5E4B7B]"
+                  ? "bg-white text-[#111827] shadow-sm"
+                  : "text-[#6B7280]"
               }`}
             >
               🏦 App del banco
             </button>
           </div>
 
-          <div className="mx-auto mt-3 inline-block rounded-3xl border-2 border-[#E4D9FC] bg-white p-3">
+          <div className="mx-auto mt-3 inline-block rounded-2xl border border-[#ECEEF2] bg-white p-3">
             {qrSvg ? (
               <div
                 className="h-[210px] w-[210px]"
                 dangerouslySetInnerHTML={{ __html: qrSvg }}
               />
             ) : (
-              <div className="flex h-[210px] w-[210px] items-center justify-center text-sm font-bold text-[#5E4B7B]">
+              <div className="flex h-[210px] w-[210px] items-center justify-center text-sm font-bold text-[#6B7280]">
                 Preparando cuadro...
               </div>
             )}
           </div>
 
-          <div className="mt-4 space-y-1.5 rounded-2xl bg-[#F3EEFF] p-3 text-left text-sm font-bold text-[#3B146B]">
+          <div className="mt-4 space-y-1.5 rounded-2xl bg-[#F9FAFB] p-3 text-left text-xs font-semibold text-[#374151]">
             <p>
               {qrMode === "camera"
                 ? "1. Tu cliente apunta la cámara normal de su celular y toca el enlace."
-                : "1. Tu cliente lo escanea desde la sección CoDi de su app bancaria."}
+                : "1. Tu cliente lo escanea desde la sección CoDi® de su app bancaria."}
             </p>
             <p>2. Tu bocina y tu pantalla te avisarán cuando caiga el dinero.</p>
           </div>
@@ -420,44 +395,19 @@ export function ChargeQrSheet({
           <span>Mandar cobro por WhatsApp</span>
         </a>
 
-        {charge.mode === "live" ? (
-          <div className="space-y-2 rounded-2xl border border-[#C4B5FD] bg-[#F3EEFF] p-3 text-center">
-            <p className="text-xs font-extrabold text-[#4C1D95]">
-              Código CoDi oficial activo • El pago cae directo a tu cuenta sin comisiones
+        {charge.mode === "live" && (
+          <div className="space-y-2 rounded-2xl border border-[#ECEEF2] bg-white p-3 text-center">
+            <p className="text-xs font-bold text-[#374151]">
+              Código CoDi® activo • El pago cae directo a tu cuenta sin comisiones
             </p>
             <button
               type="button"
               disabled={reconciling}
               onClick={verifyBankPaymentNow}
-              className="min-h-[42px] w-full rounded-xl border border-[#C4B5FD] bg-white px-3 py-2 text-xs font-black text-[#4C1D95] active:scale-[0.98]"
+              className="min-h-[42px] w-full rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-xs font-extrabold text-[#111827] active:scale-[0.98]"
             >
-              {reconciling ? "Consultando a Banxico / Pey..." : "¿Ya pagó? Verificar en banco ahora"}
+              {reconciling ? "Verificando pago..." : "¿Ya pagó? Verificar en banco ahora"}
             </button>
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-[#DDD0FA] bg-white p-3">
-            <p className="mb-2 text-center text-xs font-extrabold uppercase tracking-wide text-[#5E4B7B]">
-              Modo de Prueba (sin banco)
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled={simulating}
-                onClick={() => simulatePayment("simulate_paid")}
-                className="min-h-[48px] rounded-xl bg-[#ECFDF5] px-3 py-2 text-xs font-black text-[#047857] ring-1 ring-[#6EE7B7] active:scale-[0.98]"
-              >
-                {simulating ? "Probando..." : "Simular que ya pagó"}
-              </button>
-
-              <button
-                type="button"
-                disabled={simulating}
-                onClick={() => simulatePayment("simulate_expired")}
-                className="min-h-[48px] rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs font-black text-[#B91C1C] ring-1 ring-[#FECACA] active:scale-[0.98]"
-              >
-                Simular no pagado
-              </button>
-            </div>
           </div>
         )}
       </div>
