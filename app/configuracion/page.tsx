@@ -15,9 +15,10 @@ import {
   Trash2,
   User,
   Users,
-  Wifi,
+  Volume2,
   X,
 } from "lucide-react";
+import { SoundboxPairingWizard } from "@/components/hardware/SoundboxPairingWizard";
 import { BrandLogo } from "@/components/mobile/BrandLogo";
 import {
   resetMerchantConfig,
@@ -40,7 +41,6 @@ interface HardwareHealth {
   mqtt_configured: boolean;
   pey_live_configured: boolean;
   supabase_configured: boolean;
-  topic_prefix?: string;
 }
 
 export default function ConfiguracionPage() {
@@ -59,8 +59,7 @@ export default function ConfiguracionPage() {
   const [businessCategory, setBusinessCategory] = useState("");
   const [businessAddress, setBusinessAddress] = useState("");
   const [newCollab, setNewCollab] = useState("");
-  const [deviceCode, setDeviceCode] = useState("puesto01");
-  const [deviceName, setDeviceName] = useState("");
+  const [pairingMode, setPairingMode] = useState(false);
   const [pinDraft, setPinDraft] = useState("");
   const [biometricsDraft, setBiometricsDraft] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -88,8 +87,7 @@ export default function ConfiguracionPage() {
       setBusinessCategory(config.businessCategory);
       setBusinessAddress(config.businessAddress);
     } else if (target === "dispositivos") {
-      setDeviceCode("puesto01");
-      setDeviceName("");
+      setPairingMode(false);
     } else if (target === "seguridad") {
       setPinDraft(config.securityPin);
       setBiometricsDraft(config.biometricsEnabled);
@@ -124,31 +122,22 @@ export default function ConfiguracionPage() {
     }));
   };
 
-  const linkEsp32Device = () => {
-    const cleanId = deviceCode
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]/g, "");
-    if (!cleanId) return;
-    const cleanName = deviceName.trim() || `Soundbox ${cleanId}`;
-
+  const handleDevicePaired = (device: { id: string; name: string }) => {
     updateConfig((prev) => {
-      const others = prev.devices.filter((d) => d.id !== cleanId);
+      const others = prev.devices.filter((d) => d.id !== device.id);
       return {
         ...prev,
         devices: [
           ...others,
           {
-            id: cleanId,
-            name: cleanName,
+            id: device.id,
+            name: device.name,
             connected: Boolean(hardware?.mqtt_configured),
             addedAt: new Date().toISOString(),
           },
         ],
       };
     });
-    setDeviceName("");
-    setSavedNotice("Soundbox vinculada a tu cuenta.");
   };
 
   const removeDevice = (id: string) => {
@@ -204,8 +193,12 @@ export default function ConfiguracionPage() {
       title: "Dispositivos",
       subtitle:
         config.devices.length > 0
-          ? `${config.devices.length} Soundbox ESP32 vinculada(s).`
-          : "Conecta y revisa el estatus de tu Soundbox ESP32.",
+          ? `${config.devices.length} ${
+              config.devices.length === 1
+                ? "bocina conectada."
+                : "bocinas conectadas."
+            }`
+          : "Conecta tu bocina de avisos por voz.",
       icon: MonitorSmartphone,
     },
     {
@@ -315,7 +308,7 @@ export default function ConfiguracionPage() {
                 {sheet === "bancaria" && "Información bancaria"}
                 {sheet === "negocio" && "Información de negocio"}
                 {sheet === "colaboradores" && "Colaboradores"}
-                {sheet === "dispositivos" && "Dispositivos Soundbox ESP32"}
+                {sheet === "dispositivos" && (pairingMode ? "Conectar bocina" : "Mis bocinas")}
                 {sheet === "seguridad" && "Seguridad y PIN"}
                 {sheet === "privacidad" && "Aviso de privacidad"}
               </h2>
@@ -541,125 +534,104 @@ export default function ConfiguracionPage() {
               </div>
             )}
 
-            {sheet === "dispositivos" && (
-              <div className="space-y-4">
-                {/* Estado actual del servidor MQTT / Red */}
-                <div className="flex items-center justify-between rounded-2xl border border-[#EAECF0] bg-[#F8FAFC] p-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <Wifi
-                      className={`h-5 w-5 ${
-                        hardware?.mqtt_configured
-                          ? "text-[#10B981]"
-                          : "text-[#64748B]"
-                      }`}
-                    />
-                    <div>
-                      <p className="text-xs font-extrabold text-[#0F172A]">
-                        Nube de audio en tiempo real
-                      </p>
-                      <p className="text-[11px] font-medium text-[#64748B]">
-                        {hardware?.mqtt_configured
-                          ? "Canal MQTT TLS listo para anunciar cobros"
-                          : "En espera de configuración"}
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
-                      hardware?.mqtt_configured
-                        ? "bg-[#ECFDF5] text-[#047857]"
-                        : "bg-[#F2F4F7] text-[#64748B]"
-                    }`}
-                  >
-                    {hardware?.mqtt_configured ? "Activo" : "Pendiente"}
-                  </span>
-                </div>
-
-                {/* Lista de dispositivos vinculados */}
-                {config.devices.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                      Mis Soundboxes
-                    </p>
-                    {config.devices.map((dev) => (
-                      <div
-                        key={dev.id}
-                        className="flex items-center justify-between rounded-2xl border border-[#EAECF0] px-3.5 py-3"
-                      >
-                        <div>
-                          <p className="text-sm font-bold text-[#0F172A]">
-                            {dev.name}
-                          </p>
-                          <p className="text-[11px] font-medium text-[#64748B]">
-                            ID: {dev.id} • canal activo
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeDevice(dev.id)}
-                          aria-label={`Desvincular ${dev.name}`}
-                          className="rounded-lg p-1.5 text-[#EF4444] hover:bg-[#FEF2F2]"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+            {sheet === "dispositivos" &&
+              (pairingMode ? (
+                <SoundboxPairingWizard
+                  serviceReady={Boolean(hardware?.mqtt_configured)}
+                  onComplete={handleDevicePaired}
+                  onCancel={() => setPairingMode(false)}
+                />
+              ) : (
+                <div className="space-y-4">
+                  {/* Estado amigable de avisos por voz */}
+                  <div className="flex items-center justify-between rounded-2xl border border-[#EAECF0] bg-[#F8FAFC] p-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <Volume2
+                        className={`h-5 w-5 ${
+                          hardware?.mqtt_configured
+                            ? "text-[#10B981]"
+                            : "text-[#64748B]"
+                        }`}
+                      />
+                      <div>
+                        <p className="text-xs font-extrabold text-[#0F172A]">
+                          Avisos por voz
+                        </p>
+                        <p className="text-[11px] font-medium text-[#64748B]">
+                          {hardware?.mqtt_configured
+                            ? "Listo para anunciar tus cobros"
+                            : "En espera de conexión"}
+                        </p>
                       </div>
-                    ))}
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                        hardware?.mqtt_configured
+                          ? "bg-[#ECFDF5] text-[#047857]"
+                          : "bg-[#F2F4F7] text-[#64748B]"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          hardware?.mqtt_configured
+                            ? "bg-[#10B981]"
+                            : "bg-[#94A3B8]"
+                        }`}
+                      />
+                      {hardware?.mqtt_configured ? "Activo" : "Pendiente"}
+                    </span>
                   </div>
-                )}
 
-                {/* Flujo guiado en 3 pasos sin cable USB */}
-                <div className="rounded-2xl border border-[#E0E7FF] bg-[#EEF2FF]/60 p-3.5">
-                  <p className="text-xs font-black text-[#3730A3]">
-                    Cómo vincular tu Soundbox ESP32 sin cables:
-                  </p>
-                  <ol className="mt-2 space-y-1.5 text-xs font-medium text-[#334155]">
-                    <li>
-                      1. Enciende tu bocina; si aún no tiene WiFi guardado,
-                      abre su red temporal <strong>Soundbox-Setup</strong> desde
-                      tu celular.
-                    </li>
-                    <li>
-                      2. Elige el WiFi de tu negocio e ingresa tu contraseña una
-                      sola vez (portal cautivo en el navegador).
-                    </li>
-                    <li>
-                      3. Registra aquí el código de tu bocina para vincular los
-                      avisos de pago:
-                    </li>
-                  </ol>
-                </div>
+                  {/* Lista amigable de bocinas conectadas */}
+                  {config.devices.length > 0 ? (
+                    <div className="space-y-2">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+                        Bocinas guardadas
+                      </p>
+                      {config.devices.map((dev) => (
+                        <div
+                          key={dev.id}
+                          className="flex items-center justify-between rounded-2xl border border-[#EAECF0] px-3.5 py-3"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                            <div>
+                              <p className="text-sm font-bold text-[#0F172A]">
+                                {dev.name}
+                              </p>
+                              <p className="text-[11px] font-medium text-[#047857]">
+                                Conectada
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeDevice(dev.id)}
+                            aria-label={`Quitar ${dev.name}`}
+                            className="rounded-lg p-1.5 text-[#EF4444] hover:bg-[#FEF2F2]"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-center text-xs font-medium text-[#64748B]">
+                      Aún no agregas tu bocina. Pulsa el botón de abajo para
+                      empezar paso a paso.
+                    </p>
+                  )}
 
-                <div className="space-y-2.5">
-                  <label className="block text-xs font-bold text-[#475569]">
-                    Código de dispositivo (tópico)
-                    <input
-                      type="text"
-                      value={deviceCode}
-                      onChange={(e) => setDeviceCode(e.target.value)}
-                      placeholder="Ej. puesto01"
-                      className="mt-1 w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 font-mono text-sm font-bold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
-                    />
-                  </label>
-                  <label className="block text-xs font-bold text-[#475569]">
-                    Nombre en mostrador
-                    <input
-                      type="text"
-                      value={deviceName}
-                      onChange={(e) => setDeviceName(e.target.value)}
-                      placeholder="Ej. Bocina Mostrador 1"
-                      className="mt-1 w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
-                    />
-                  </label>
                   <button
                     type="button"
-                    onClick={linkEsp32Device}
-                    className="bg-brand-cta w-full rounded-full py-3.5 text-sm font-extrabold text-white"
+                    onClick={() => setPairingMode(true)}
+                    className="bg-brand-cta tap-target flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-extrabold text-white shadow-md shadow-indigo-600/20 active:scale-[0.98]"
                   >
-                    Vincular Soundbox
+                    <Plus className="h-4 w-4" />
+                    <span>Conectar nueva bocina</span>
                   </button>
                 </div>
-              </div>
-            )}
+              ))}
 
             {sheet === "seguridad" && (
               <form
@@ -730,8 +702,8 @@ export default function ConfiguracionPage() {
             {sheet === "soporte" && (
               <div className="space-y-3">
                 <p className="text-xs font-medium leading-relaxed text-[#475569]">
-                  ¿Necesitas ayuda para vincular tu cuenta CoDi® o configurar tu
-                  bocina ESP32 en tu red WiFi? Escríbenos directo.
+                  ¿Necesitas ayuda para vincular tu cuenta CoDi® o conectar tu
+                  bocina al WiFi de tu negocio? Escríbenos directo.
                 </p>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(
@@ -749,8 +721,9 @@ export default function ConfiguracionPage() {
             {sheet === "privacidad" && (
               <div className="space-y-3 text-xs font-medium leading-relaxed text-[#475569]">
                 <p>
-                  Soundbox utiliza comunicación cifrada TLS para transmitir
-                  avisos de confirmación hacia tu bocina y pasarela bancaria.
+                  Soundbox utiliza comunicación cifrada de extremo a extremo
+                  para transmitir avisos de confirmación hacia tu bocina y tu
+                  banco.
                 </p>
                 <p>
                   La configuración de tu negocio se guarda de manera segura en
