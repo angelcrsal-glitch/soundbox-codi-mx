@@ -111,10 +111,10 @@ export function VoiceAmountButton({
         disabled={listening || !supported}
         className={`tap-target flex w-full items-center justify-center gap-2.5 rounded-full px-4 py-3 text-sm font-bold transition-all ${
           listening
-            ? "animate-pulse bg-[#5F259F] text-white shadow-md shadow-purple-700/20"
+            ? "animate-pulse bg-[#4F46E5] text-white shadow-md shadow-indigo-700/20"
             : supported
-            ? "card-clean text-[#111827] active:scale-[0.98]"
-            : "border border-[#ECEEF2] bg-[#F3F4F6] text-[#6B7280]"
+            ? "card-clean text-[#0F172A] active:scale-[0.98]"
+            : "border border-[#EAECF0] bg-[#F2F4F7] text-[#64748B]"
         }`}
       >
         {listening ? (
@@ -124,7 +124,7 @@ export function VoiceAmountButton({
           </>
         ) : supported ? (
           <>
-            <Mic className="h-5 w-5 text-[#5F259F]" />
+            <Mic className="h-5 w-5 text-[#4F46E5]" />
             <span>Dictar monto por voz</span>
           </>
         ) : (
@@ -135,7 +135,7 @@ export function VoiceAmountButton({
         )}
       </button>
       {feedback && (
-        <p className="text-center text-xs font-bold text-[#5F259F]">
+        <p className="text-center text-xs font-bold text-[#4F46E5]">
           {feedback}
         </p>
       )}

@@ -288,8 +288,8 @@ export async function getShiftSummary(): Promise<ShiftSummary> {
   const roundedTotal = Math.round(totalPaid * 100) / 100;
 
   return {
-    merchant_name: "Taquería El Paisa - Puesto 01",
-    puesto_name: "Puesto 01 — Turno Activo",
+    merchant_name: process.env.NEXT_PUBLIC_MERCHANT_NAME || "Mi Negocio",
+    puesto_name: "Caja principal",
     total_paid_mxn: roundedTotal,
     paid_count: paidCount,
     pending_count: pendingCount,

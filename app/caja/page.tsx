@@ -12,6 +12,11 @@ import {
 } from "lucide-react";
 import { ChargeQrSheet } from "@/components/caja/ChargeQrSheet";
 import { VoiceAmountButton } from "@/components/caja/VoiceAmountButton";
+import { BrandLogo } from "@/components/mobile/BrandLogo";
+import {
+  getDisplayBusinessName,
+  useMerchantConfig,
+} from "@/lib/merchant-config";
 import {
   enqueueOfflineCharge,
   getOfflineCharges,
@@ -24,10 +29,24 @@ const QUICK_AMOUNTS = [35, 50, 80, 100, 150, 200];
 const KEYPAD_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "BORRAR"];
 
 export default function CajaRapidaPage() {
-  const [rawAmount, setRawAmount] = useState<string>("85");
-  const [concept, setConcept] = useState<string>("Venta en mostrador");
-  const [sellerName, setSellerName] = useState<string>("Carlos (Mostrador)");
+  const { config, hydrated } = useMerchantConfig();
+  const [rawAmount, setRawAmount] = useState<string>("0");
+  const [concept, setConcept] = useState<string>("");
+  const [sellerName, setSellerName] = useState<string>("Caja principal");
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (
+      config.collaborators.length > 0 &&
+      !config.collaborators.includes(sellerName)
+    ) {
+      setSellerName(config.collaborators[0]);
+    }
+  }, [config.collaborators, sellerName]);
+
+  const businessDisplayName = hydrated
+    ? getDisplayBusinessName(config)
+    : "Mi Negocio";
   const [activeCharge, setActiveCharge] = useState<Charge | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -156,7 +175,7 @@ export default function CajaRapidaPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           amount: numericAmount,
-          concept,
+          concept: concept.trim() || "Cobro CoDi",
           seller_name: sellerName,
         }),
       });
@@ -188,18 +207,21 @@ export default function CajaRapidaPage() {
 
   return (
     <div className="flex flex-col gap-3 px-4 pt-4">
-      {/* Cabecera minimalista estilo Clip */}
+      {/* Cabecera minimalista con logo discreto */}
       <header className="flex items-center justify-between py-1">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#5F259F]">
-            Taquería El Paisa
-          </p>
-          <h1 className="text-xl font-black tracking-tight text-[#111827]">
+          <div className="flex items-center gap-1.5">
+            <BrandLogo size="xs" />
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#4F46E5]">
+              {businessDisplayName}
+            </p>
+          </div>
+          <h1 className="mt-0.5 text-xl font-black tracking-tight text-[#0F172A]">
             Cobrar · {sellerName}
           </h1>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1.5 text-xs font-extrabold text-[#059669]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1.5 text-xs font-extrabold text-[#047857]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
           <span>0% comisión</span>
         </span>
@@ -242,36 +264,36 @@ export default function CajaRapidaPage() {
           </div>
         )}
 
-        {/* Visor Blanco Minimalista estilo Clip */}
+        {/* Visor Blanco Minimalista */}
         <section className="card-clean rounded-3xl p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6B7280]">
+            <span className="text-xs font-bold text-[#64748B]">
               ¿Cuánto vas a cobrar?
             </span>
             {rawAmount !== "0" ? (
               <button
                 type="button"
                 onClick={() => setRawAmount("0")}
-                className="inline-flex items-center gap-1 rounded-full bg-[#F3F4F6] px-3 py-1 text-xs font-bold text-[#374151] active:scale-95"
+                className="inline-flex items-center gap-1 rounded-full bg-[#F2F4F7] px-3 py-1 text-xs font-bold text-[#334155] active:scale-95"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Limpiar</span>
               </button>
             ) : (
-              <span className="rounded-full bg-[#F5F3FF] px-3 py-1 text-xs font-bold text-[#5F259F]">
+              <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-xs font-bold text-[#4F46E5]">
                 CoDi®
               </span>
             )}
           </div>
 
           <div className="my-1.5 flex items-baseline justify-center gap-1">
-            <span className="text-3xl font-black text-[#5F259F]">$</span>
-            <span className="text-6xl font-black tracking-tight text-[#111827]">
+            <span className="text-3xl font-black text-[#4F46E5]">$</span>
+            <span className="text-6xl font-black tracking-tight text-[#0F172A]">
               {rawAmount}
             </span>
           </div>
 
-          <p className="min-h-[22px] text-center text-sm font-bold capitalize text-[#5F259F]">
+          <p className="min-h-[22px] text-center text-sm font-bold capitalize text-[#4F46E5]">
             {numericAmount > 0
               ? amountToSpanishWords(numericAmount)
               : "Ingresa el monto"}
@@ -282,18 +304,20 @@ export default function CajaRapidaPage() {
               type="text"
               value={concept}
               onChange={(e) => setConcept(e.target.value)}
-              placeholder="¿Qué vendiste?"
-              className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-sm font-semibold text-[#111827] focus:border-[#5F259F] focus:bg-white focus:outline-none"
+              placeholder="Concepto (opcional)"
+              className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
             />
             <select
               value={sellerName}
               onChange={(e) => setSellerName(e.target.value)}
               aria-label="Quién atiende"
-              className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-sm font-semibold text-[#111827] focus:border-[#5F259F] focus:bg-white focus:outline-none"
+              className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
             >
-              <option value="Carlos (Mostrador)">Carlos (Mostrador)</option>
-              <option value="Ana (Barra)">Ana (Barra)</option>
-              <option value="Luis (Reparto)">Luis (Reparto)</option>
+              {config.collaborators.map((collab) => (
+                <option key={collab} value={collab}>
+                  {collab}
+                </option>
+              ))}
             </select>
           </div>
         </section>
@@ -310,8 +334,8 @@ export default function CajaRapidaPage() {
                   onClick={() => handleQuickAmount(amt)}
                   className={`min-h-[44px] rounded-full text-sm font-extrabold transition-all active:scale-95 ${
                     selected
-                      ? "bg-[#5F259F] text-white shadow-sm shadow-purple-700/20"
-                      : "card-clean text-[#111827]"
+                      ? "bg-[#4F46E5] text-white shadow-sm shadow-indigo-700/20"
+                      : "card-clean text-[#0F172A]"
                   }`}
                 >
                   ${amt}
@@ -366,7 +390,7 @@ export default function CajaRapidaPage() {
             type="button"
             disabled={creating}
             onClick={() => createCharge(false)}
-            className="bg-purple-cta tap-target flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-4 text-lg font-black text-white shadow-lg shadow-purple-700/20 active:scale-[0.98] disabled:opacity-60"
+            className="bg-brand-cta tap-target flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-4 text-lg font-black text-white shadow-lg shadow-indigo-700/20 active:scale-[0.98] disabled:opacity-60"
           >
             <QrCode className="h-6 w-6" />
             <span>
@@ -380,9 +404,9 @@ export default function CajaRapidaPage() {
             type="button"
             disabled={creating}
             onClick={() => createCharge(true)}
-            className="card-clean tap-target flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-[#374151] active:bg-[#F9FAFB] disabled:opacity-60"
+            className="card-clean tap-target flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-[#334155] active:bg-[#F8FAFC] disabled:opacity-60"
           >
-            <MessageCircle className="h-4 w-4 text-[#5F259F]" />
+            <MessageCircle className="h-4 w-4 text-[#4F46E5]" />
             <span>Enviar cobro por WhatsApp</span>
           </button>
         </section>

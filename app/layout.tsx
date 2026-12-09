@@ -36,10 +36,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es-MX">
-      <body className="min-h-[100dvh] bg-[#F7F8FA] text-[#111827] antialiased">
+      <body className="min-h-[100dvh] bg-[#F7F8FA] text-[#0F172A] antialiased">
         <PwaRegistrar />
         <SplashIntro />
-        <div className="bg-clip-canvas relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col text-[#111827] sm:border-x sm:border-[#ECEEF2]">
+        <div className="bg-clip-canvas relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col text-[#0F172A] sm:border-x sm:border-[#EAECF0]">
           <main className="flex-1 pb-24">{children}</main>
           <BottomNav />
         </div>

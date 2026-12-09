@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
-const SPLASH_SESSION_KEY = "soundbox_codi_splash_shown_v1";
+const SPLASH_SESSION_KEY = "soundbox_codi_splash_shown_v2";
 
 export function SplashIntro() {
   const pathname = usePathname();
@@ -11,7 +11,6 @@ export function SplashIntro() {
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
-    // Nunca retrasar al cliente final que abre una liga de pago /pagar/...
     if (pathname.startsWith("/pagar")) return;
 
     try {
@@ -20,13 +19,13 @@ export function SplashIntro() {
       }
       window.sessionStorage.setItem(SPLASH_SESSION_KEY, "1");
     } catch {
-      // Si sessionStorage no está disponible, mostramos una sola vez al montar
+      // Continuar si sessionStorage está restringido
     }
 
     setVisible(true);
 
-    const fadeTimer = window.setTimeout(() => setFading(true), 1100);
-    const hideTimer = window.setTimeout(() => setVisible(false), 1450);
+    const fadeTimer = window.setTimeout(() => setFading(true), 1050);
+    const hideTimer = window.setTimeout(() => setVisible(false), 1400);
 
     return () => {
       window.clearTimeout(fadeTimer);
@@ -47,8 +46,7 @@ export function SplashIntro() {
       <div />
 
       <div className="flex flex-col items-center text-center">
-        {/* Emblema minimalista Soundbox + ondas de confirmación */}
-        <div className="animate-splash-logo mb-6 flex h-24 w-24 items-center justify-center rounded-[28px] bg-gradient-to-br from-[#6D28D9] to-[#43147B] p-4 shadow-[0_18px_40px_rgba(95,37,159,0.28)]">
+        <div className="animate-splash-logo mb-6 flex h-24 w-24 items-center justify-center rounded-[28px] bg-gradient-to-br from-[#6366F1] to-[#3730A3] p-4 shadow-[0_18px_40px_rgba(79,70,229,0.28)]">
           <svg
             viewBox="0 0 120 120"
             fill="none"
@@ -62,13 +60,13 @@ export function SplashIntro() {
               width="14"
               height="14"
               rx="4"
-              stroke="#4C1D95"
+              stroke="#3730A3"
               strokeWidth="3.5"
             />
-            <rect x="43" y="33" width="12" height="14" rx="4" fill="#EDE9FE" />
-            <rect x="23" y="53" width="14" height="14" rx="4" fill="#EDE9FE" />
+            <rect x="43" y="33" width="12" height="14" rx="4" fill="#EEF2FF" />
+            <rect x="23" y="53" width="14" height="14" rx="4" fill="#EEF2FF" />
             <rect x="43" y="53" width="12" height="14" rx="4" fill="#10B981" />
-            <rect x="29" y="75" width="20" height="4.5" rx="2.25" fill="#C4B5FD" />
+            <rect x="29" y="75" width="20" height="4.5" rx="2.25" fill="#C7D2FE" />
             <path
               d="M75 44C82 52 82 66 75 74"
               stroke="#FFFFFF"
@@ -77,7 +75,7 @@ export function SplashIntro() {
             />
             <path
               d="M87 34C98 47 98 71 87 84"
-              stroke="#DDD6FE"
+              stroke="#C7D2FE"
               strokeWidth="6"
               strokeLinecap="round"
             />
@@ -85,28 +83,26 @@ export function SplashIntro() {
           </svg>
         </div>
 
-        {/* Bloque de marca: CoDi® + soundbox */}
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F3FF] px-3 py-1 text-xs font-extrabold tracking-wide text-[#5F259F] ring-1 ring-[#EDE9FE]">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3 py-1 text-xs font-extrabold tracking-wide text-[#4F46E5] ring-1 ring-[#E0E7FF]">
           <span>CoDi®</span>
-          <span className="text-[#C4B5FD]">•</span>
+          <span className="text-[#A5B4FC]">•</span>
           <span>Cobro Digital</span>
         </div>
 
-        <h1 className="mt-3 text-3xl font-black tracking-tight text-[#111827]">
+        <h1 className="mt-3 text-3xl font-black tracking-tight text-[#0F172A]">
           soundbox
         </h1>
 
-        <p className="mt-1.5 text-sm font-medium text-[#6B7280]">
+        <p className="mt-1.5 text-sm font-medium text-[#64748B]">
           Cobros sin comisión con aviso de voz
         </p>
 
-        {/* Barra de carga sutil */}
-        <div className="mt-8 h-1 w-36 overflow-hidden rounded-full bg-[#F3F4F6]">
-          <div className="h-full w-2/3 animate-pulse rounded-full bg-[#5F259F]" />
+        <div className="mt-8 h-1 w-36 overflow-hidden rounded-full bg-[#F2F4F7]">
+          <div className="h-full w-2/3 animate-pulse rounded-full bg-[#4F46E5]" />
         </div>
       </div>
 
-      <p className="max-w-[260px] text-center text-[11px] font-medium leading-relaxed text-[#9CA3AF]">
+      <p className="max-w-[260px] text-center text-[11px] font-medium leading-relaxed text-[#94A3B8]">
         CoDi® es marca registrada de Banco de México. Terminal compatible para
         comercios.
       </p>

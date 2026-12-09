@@ -12,57 +12,10 @@ declare global {
   var __soundboxDevStore: DevStoreState | undefined;
 }
 
-function buildSeedCharges(): Charge[] {
-  const now = Date.now();
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-
-  const makePaid = (
-    suffix: string,
-    amount: number,
-    concept: string,
-    seller: string,
-    minutesAgo: number
-  ): Charge => {
-    const createdAt = new Date(now - minutesAgo * 60_000).toISOString();
-    const paidAt = new Date(now - (minutesAgo - 0.2) * 60_000).toISOString();
-    const chargeId = `codi_seed_${suffix}`;
-    return {
-      id: `seed-${suffix}`,
-      charge_id: chargeId,
-      merchant_id: DEFAULT_MERCHANT_ID,
-      shift_id: DEFAULT_SHIFT_ID,
-      seller_name: seller,
-      amount,
-      currency: "MXN",
-      concept,
-      status: "PAID",
-      pey_reference: `PEY-${suffix.toUpperCase()}`,
-      qr_payload: `${baseUrl}/pagar/${chargeId}`,
-      payment_url: `${baseUrl}/pagar/${chargeId}`,
-      soundbox_announced_at: paidAt,
-      paid_at: paidAt,
-      expires_at: new Date(now + 10 * 60_000).toISOString(),
-      created_at: createdAt,
-      updated_at: paidAt,
-      mode: "demo",
-    };
-  };
-
-  return [
-    makePaid("01", 85, "Orden de 4 tacos al pastor + agua", "Carlos (Mostrador)", 42),
-    makePaid("02", 120, "2 tortas especiales + refrescos", "Carlos (Mostrador)", 26),
-    makePaid("03", 50, "Esquites grandes + jugo verde", "Ana (Barra)", 11),
-  ];
-}
-
 export function getDevStore(): DevStoreState {
   if (!globalThis.__soundboxDevStore) {
-    const charges = new Map<string, Charge>();
-    for (const seed of buildSeedCharges()) {
-      charges.set(seed.charge_id, seed);
-    }
     globalThis.__soundboxDevStore = {
-      charges,
+      charges: new Map<string, Charge>(),
       webhookEvents: new Set<string>(),
     };
   }

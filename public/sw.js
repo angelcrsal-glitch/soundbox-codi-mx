@@ -1,5 +1,12 @@
-const CACHE_NAME = "soundbox-codi-v3-clip";
-const PRECACHE_URLS = ["/", "/caja", "/dueno", "/hardware", "/icons/icon.svg"];
+const CACHE_NAME = "soundbox-codi-v4-indigo";
+const PRECACHE_URLS = [
+  "/",
+  "/caja",
+  "/dueno",
+  "/hardware",
+  "/configuracion",
+  "/icons/icon.svg",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

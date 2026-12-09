@@ -66,7 +66,7 @@ export async function POST(request: Request) {
           charge_id: entry.item.charge_id,
           merchant_id: DEFAULT_MERCHANT_ID,
           shift_id: DEFAULT_SHIFT_ID,
-          seller_name: entry.item.seller_name || "Carlos (Mostrador)",
+          seller_name: entry.item.seller_name || "Caja principal",
           amount: entry.item.amount,
           currency: "MXN",
           concept: entry.item.concept || "Cobro en contingencia offline",

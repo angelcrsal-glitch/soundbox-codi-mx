@@ -206,7 +206,7 @@ export function ClientPaymentView({
             {amountToSpanishWords(charge.amount)}
           </p>
           <p className="mt-3 text-sm font-semibold text-emerald-50">
-            Taquería El Paisa — {charge.concept}
+            Comercio CoDi® — {charge.concept}
           </p>
         </div>
 
@@ -214,7 +214,7 @@ export function ClientPaymentView({
           href={`https://wa.me/?text=${encodeURIComponent(
             `Comprobante de pago por ${formatMxn(
               charge.amount
-            )} en Taquería El Paisa (${charge.charge_id}).`
+            )} en Comercio CoDi® (${charge.charge_id}).`
           )}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -245,16 +245,16 @@ export function ClientPaymentView({
   }
 
   return (
-    <div className="bg-lavender-canvas flex min-h-[100dvh] flex-col justify-between text-[#1F1235]">
+    <div className="bg-clip-canvas flex min-h-[100dvh] flex-col justify-between text-[#0F172A]">
       <header className="bg-purple-header rounded-b-[2rem] px-5 pb-6 pt-6 text-center text-white shadow-md">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-1 text-xs font-extrabold">
           <Clock className="h-3.5 w-3.5" />
           Pago directo con tu banco • Sin comisiones
         </span>
-        <h1 className="mt-3 text-xl font-black">Taquería El Paisa</h1>
-        <p className="text-sm font-medium text-purple-100">{charge.concept}</p>
+        <h1 className="mt-3 text-xl font-black">Comercio CoDi®</h1>
+        <p className="text-sm font-medium text-indigo-100">{charge.concept}</p>
         <p className="mt-2 text-5xl font-black">{formatMxn(charge.amount)}</p>
-        <p className="mt-0.5 text-sm font-bold capitalize text-purple-100">
+        <p className="mt-0.5 text-sm font-bold capitalize text-indigo-100">
           {amountToSpanishWords(charge.amount)}
         </p>
       </header>
@@ -263,17 +263,17 @@ export function ClientPaymentView({
         {/* Opción 1: Cero fricción en el mismo celular — Push CoDi directo a su banco */}
         <form
           onSubmit={sendPushToMyBank}
-          className="rounded-3xl border-2 border-[#DDD0FA] bg-white p-4 shadow-lg shadow-purple-900/5"
+          className="card-clean rounded-3xl p-4"
         >
-          <p className="text-sm font-black text-[#1F1235]">
-            Pagar desde este mismo celular (CoDi)
+          <p className="text-sm font-black text-[#0F172A]">
+            Pagar desde este mismo celular (CoDi®)
           </p>
-          <p className="mt-0.5 text-xs font-medium text-[#5E4B7B]">
+          <p className="mt-0.5 text-xs font-medium text-[#64748B]">
             Te enviamos el cobro directo a tu app del banco (BBVA, Santander,
             Banorte, Nu, Mercado Pago, Spin, etc.).
           </p>
 
-          <label className="mt-3 block text-xs font-extrabold text-[#4C1D95]">
+          <label className="mt-3 block text-xs font-extrabold text-[#3730A3]">
             Tu número celular (10 dígitos)
             <input
               type="tel"
@@ -283,7 +283,7 @@ export function ClientPaymentView({
               placeholder="Ej. 5512345678"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-              className="mt-1.5 w-full rounded-2xl border-2 border-[#DDD0FA] bg-[#FAF8FF] px-4 py-3.5 text-lg font-black tracking-wider text-[#1F1235] outline-none focus:border-[#7C3AED]"
+              className="mt-1.5 w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3.5 text-lg font-black tracking-wider text-[#0F172A] outline-none focus:border-[#4F46E5] focus:bg-white"
             />
           </label>
 
@@ -322,7 +322,7 @@ export function ClientPaymentView({
             type="button"
             disabled={linkLoading}
             onClick={openPeyCheckout}
-            className="tap-target flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#C4B5FD] bg-white px-4 py-3.5 text-sm font-black text-[#4C1D95] active:scale-[0.98]"
+            className="card-clean tap-target flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-black text-[#4F46E5] active:scale-[0.98]"
           >
             <ExternalLink className="h-4 w-4" />
             <span>
@@ -334,21 +334,21 @@ export function ClientPaymentView({
         )}
 
         {/* Opción 3: QR CoDi bancario para escanear desde otro teléfono */}
-        <details className="rounded-2xl border border-[#DDD0FA] bg-white p-3">
-          <summary className="flex cursor-pointer items-center justify-between text-xs font-extrabold text-[#5E4B7B]">
+        <details className="card-clean rounded-2xl p-3">
+          <summary className="flex cursor-pointer items-center justify-between text-xs font-extrabold text-[#475569]">
             <span>¿Vas a escanear desde otro teléfono o app del banco?</span>
             <ChevronDown className="h-4 w-4" />
           </summary>
 
           <div className="mt-3 flex flex-col items-center">
-            <div className="rounded-2xl border border-[#E4D9FC] bg-white p-3">
+            <div className="rounded-2xl border border-[#EAECF0] bg-white p-3">
               {qrSvg ? (
                 <div
                   className="h-[200px] w-[200px]"
                   dangerouslySetInnerHTML={{ __html: qrSvg }}
                 />
               ) : (
-                <div className="flex h-[200px] w-[200px] items-center justify-center text-xs font-bold text-[#5E4B7B]">
+                <div className="flex h-[200px] w-[200px] items-center justify-center text-xs font-bold text-[#64748B]">
                   Cargando cuadro...
                 </div>
               )}
@@ -356,7 +356,7 @@ export function ClientPaymentView({
             <button
               type="button"
               onClick={copyReference}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#DDD0FA] bg-[#FAF8FF] px-3 py-2.5 text-xs font-extrabold text-[#5F259F]"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#EAECF0] bg-[#F8FAFC] px-3 py-2.5 text-xs font-extrabold text-[#4F46E5]"
             >
               <Copy className="h-3.5 w-3.5" />
               <span>
@@ -367,7 +367,7 @@ export function ClientPaymentView({
         </details>
       </main>
 
-      <footer className="px-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-[11px] font-semibold text-[#6E5C8A]">
+      <footer className="px-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-[11px] font-semibold text-[#64748B]">
         Al autorizar el pago en tu banco, esta pantalla y la bocina del puesto
         se confirman al instante.
       </footer>

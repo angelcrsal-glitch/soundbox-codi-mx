@@ -6,10 +6,15 @@ import {
   ChevronRight,
   QrCode,
   ReceiptText,
+  Settings,
   ShieldCheck,
   Volume2,
-  X,
 } from "lucide-react";
+import { BrandLogo } from "@/components/mobile/BrandLogo";
+import {
+  getDisplayBusinessName,
+  useMerchantConfig,
+} from "@/lib/merchant-config";
 import { formatMxn } from "@/lib/spanish-amount";
 import type { ShiftSummary } from "@/lib/types";
 
@@ -22,9 +27,9 @@ interface HomeApiResponse {
 }
 
 export default function HomePage() {
+  const { config, hydrated } = useMerchantConfig();
   const [data, setData] = useState<HomeApiResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [showSafetyModal, setShowSafetyModal] = useState(false);
 
   useEffect(() => {
     fetch("/api/v1/hardware/test", { cache: "no-store" })
@@ -39,31 +44,47 @@ export default function HomePage() {
   const summary = data?.summary;
   const recentCharges = (summary?.charges ?? []).slice(0, 4);
   const speakerReady = Boolean(data?.hardware.mqtt_configured);
+  const businessDisplayName = hydrated
+    ? getDisplayBusinessName(config)
+    : "Mi Negocio";
+  const needsSetup = hydrated && config.businessName.trim().length === 0;
 
   return (
     <div className="flex flex-col gap-6 px-4 pt-6 pb-8">
-      {/* Cabecera minimalista estilo Clip */}
+      {/* Cabecera minimalista con logo discreto en miniatura */}
       <header className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#5F259F]">
-            CoDi® · Cobro Digital
-          </p>
-          <h1 className="mt-1 text-[26px] font-black leading-tight tracking-tight text-[#111827]">
-            Hola, {summary?.merchant_name || "Taquería El Paisa"}
+          <div className="flex items-center gap-2">
+            <BrandLogo size="xs" />
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#4F46E5]">
+              CoDi® · Cobro Digital
+            </span>
+          </div>
+          <h1 className="mt-1.5 text-[26px] font-black leading-tight tracking-tight text-[#0F172A]">
+            Hola, {businessDisplayName}
           </h1>
+          {needsSetup && (
+            <Link
+              href="/configuracion"
+              className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[#4F46E5] hover:underline"
+            >
+              <span>Personalizar negocio</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
         </div>
 
         <Link
           href="/hardware"
           aria-label="Estado de bocina"
-          className="card-clean flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[#374151] transition active:scale-95"
+          className="card-clean flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[#0F172A] transition active:scale-95"
         >
           <span
             className={`h-2 w-2 rounded-full ${
-              speakerReady ? "bg-[#10B981]" : "bg-[#5F259F]"
+              speakerReady ? "bg-[#10B981]" : "bg-[#94A3B8]"
             }`}
           />
-          <Volume2 className="h-4 w-4 text-[#5F259F]" />
+          <Volume2 className="h-4 w-4 text-[#4F46E5]" />
         </Link>
       </header>
 
@@ -71,7 +92,7 @@ export default function HomePage() {
       <section aria-labelledby="accesos-title">
         <h2
           id="accesos-title"
-          className="mb-3 text-sm font-bold text-[#374151]"
+          className="mb-3 text-sm font-bold text-[#334155]"
         >
           Accesos rápidos
         </h2>
@@ -81,10 +102,10 @@ export default function HomePage() {
             href="/caja"
             className="card-clean flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-center transition active:scale-95"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F3FF] text-[#5F259F]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4F46E5]">
               <QrCode className="h-5 w-5" />
             </div>
-            <span className="text-[11px] font-bold leading-tight text-[#111827]">
+            <span className="text-[11px] font-bold leading-tight text-[#0F172A]">
               Cobrar QR
             </span>
           </Link>
@@ -93,11 +114,11 @@ export default function HomePage() {
             href="/dueno"
             className="card-clean flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-center transition active:scale-95"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3F4F6] text-[#374151]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2F4F7] text-[#334155]">
               <ReceiptText className="h-5 w-5" />
             </div>
-            <span className="text-[11px] font-bold leading-tight text-[#111827]">
-              Ventas hoy
+            <span className="text-[11px] font-bold leading-tight text-[#0F172A]">
+              Actividad
             </span>
           </Link>
 
@@ -108,42 +129,44 @@ export default function HomePage() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#059669]">
               <Volume2 className="h-5 w-5" />
             </div>
-            <span className="text-[11px] font-bold leading-tight text-[#111827]">
-              Mi bocina
+            <span className="text-[11px] font-bold leading-tight text-[#0F172A]">
+              Dispositivos
             </span>
           </Link>
 
-          <button
-            type="button"
-            onClick={() => setShowSafetyModal(true)}
+          <Link
+            href="/configuracion"
             className="card-clean flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-center transition active:scale-95"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3F4F6] text-[#374151]">
-              <ShieldCheck className="h-5 w-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2F4F7] text-[#334155]">
+              <Settings className="h-5 w-5" />
             </div>
-            <span className="text-[11px] font-bold leading-tight text-[#111827]">
-              Seguridad
+            <span className="text-[11px] font-bold leading-tight text-[#0F172A]">
+              Ajustes
             </span>
-          </button>
+          </Link>
         </div>
       </section>
 
-      {/* Resumen de hoy (dos columnas limpias estilo Clip) */}
+      {/* Resumen de hoy (dos columnas limpias) */}
       <section aria-labelledby="resumen-title">
-        <h2 id="resumen-title" className="mb-3 text-sm font-bold text-[#374151]">
+        <h2
+          id="resumen-title"
+          className="mb-3 text-sm font-bold text-[#334155]"
+        >
           Resumen de hoy
         </h2>
 
-        <div className="card-clean grid grid-cols-2 divide-x divide-[#ECEEF2] rounded-2xl">
-          <Link href="/dueno" className="p-4 transition active:bg-[#F9FAFB]">
-            <p className="flex items-center gap-1 text-xs font-medium text-[#6B7280]">
+        <div className="card-clean grid grid-cols-2 divide-x divide-[#EAECF0] rounded-2xl">
+          <Link href="/dueno" className="p-4 transition active:bg-[#F8FAFC]">
+            <p className="flex items-center gap-1 text-xs font-medium text-[#64748B]">
               <span>Ventas de hoy</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </p>
-            <p className="mt-2 text-2xl font-black tracking-tight text-[#111827]">
+            <p className="mt-2 text-2xl font-black tracking-tight text-[#0F172A]">
               {loading ? "—" : formatMxn(summary?.total_paid_mxn ?? 0)}
             </p>
-            <p className="mt-1 text-xs font-semibold text-[#6B7280]">
+            <p className="mt-1 text-xs font-semibold text-[#64748B]">
               {loading
                 ? "Actualizando..."
                 : `${summary?.paid_count ?? 0} ${
@@ -152,31 +175,31 @@ export default function HomePage() {
             </p>
           </Link>
 
-          <Link href="/dueno" className="p-4 transition active:bg-[#F9FAFB]">
-            <p className="flex items-center gap-1 text-xs font-medium text-[#6B7280]">
+          <Link href="/dueno" className="p-4 transition active:bg-[#F8FAFC]">
+            <p className="flex items-center gap-1 text-xs font-medium text-[#64748B]">
               <span>Ahorro hoy</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </p>
-            <p className="mt-2 text-2xl font-black tracking-tight text-[#059669]">
+            <p className="mt-2 text-2xl font-black tracking-tight text-[#10B981]">
               {loading ? "—" : formatMxn(summary?.saved_vs_terminal_mxn ?? 0)}
             </p>
-            <p className="mt-1 text-xs font-semibold text-[#6B7280]">
+            <p className="mt-1 text-xs font-semibold text-[#64748B]">
               0% comisión CoDi®
             </p>
           </Link>
         </div>
       </section>
 
-      {/* Últimas ventas */}
+      {/* Últimas ventas reales */}
       <section aria-labelledby="ultimas-title">
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="ultimas-title" className="text-sm font-bold text-[#374151]">
+          <h2 id="ultimas-title" className="text-sm font-bold text-[#334155]">
             Últimas ventas
           </h2>
           {recentCharges.length > 0 && (
             <Link
               href="/dueno"
-              className="text-xs font-bold text-[#5F259F] hover:underline"
+              className="text-xs font-bold text-[#4F46E5] hover:underline"
             >
               Ver todas
             </Link>
@@ -186,30 +209,30 @@ export default function HomePage() {
         <div className="card-clean rounded-2xl p-4">
           {loading ? (
             <div className="space-y-3 py-2">
-              <div className="h-4 w-1/2 animate-pulse rounded bg-[#F3F4F6]" />
-              <div className="h-4 w-3/4 animate-pulse rounded bg-[#F3F4F6]" />
+              <div className="h-4 w-1/2 animate-pulse rounded bg-[#F2F4F7]" />
+              <div className="h-4 w-3/4 animate-pulse rounded bg-[#F2F4F7]" />
             </div>
           ) : recentCharges.length === 0 ? (
             <div className="flex flex-col items-center py-5 text-center">
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#F5F3FF] text-[#5F259F]">
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#EEF2FF] text-[#4F46E5]">
                 <QrCode className="h-5 w-5" />
               </div>
-              <p className="text-sm font-bold text-[#111827]">
-                Aún no tienes movimientos hoy
+              <p className="text-sm font-bold text-[#0F172A]">
+                Aún no tienes cobros registrados hoy
               </p>
-              <p className="mt-1 max-w-[240px] text-xs font-medium text-[#6B7280]">
+              <p className="mt-1 max-w-[240px] text-xs font-medium text-[#64748B]">
                 Genera un código QR y escucha la confirmación en tu bocina al
                 instante.
               </p>
               <Link
                 href="/caja"
-                className="bg-purple-cta tap-target mt-4 flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-extrabold text-white shadow-sm active:scale-[0.98]"
+                className="bg-brand-cta tap-target mt-4 flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-extrabold text-white shadow-sm active:scale-[0.98]"
               >
                 Realiza tu primera venta
               </Link>
             </div>
           ) : (
-            <div className="divide-y divide-[#F3F4F6]">
+            <div className="divide-y divide-[#F2F4F7]">
               {recentCharges.map((item) => {
                 const isPaid = item.status === "PAID";
                 const isPending = item.status === "PENDING";
@@ -219,10 +242,10 @@ export default function HomePage() {
                     className="flex items-center justify-between py-3 first:pt-1 last:pb-1"
                   >
                     <div className="min-w-0 pr-3">
-                      <p className="truncate text-sm font-bold text-[#111827]">
+                      <p className="truncate text-sm font-bold text-[#0F172A]">
                         {item.concept}
                       </p>
-                      <p className="mt-0.5 text-xs font-medium text-[#6B7280]">
+                      <p className="mt-0.5 text-xs font-medium text-[#64748B]">
                         {item.seller_name} ·{" "}
                         {new Date(item.created_at).toLocaleTimeString("es-MX", {
                           hour: "2-digit",
@@ -233,7 +256,7 @@ export default function HomePage() {
                     <div className="shrink-0 text-right">
                       <p
                         className={`text-sm font-black ${
-                          isPaid ? "text-[#059669]" : "text-[#111827]"
+                          isPaid ? "text-[#10B981]" : "text-[#0F172A]"
                         }`}
                       >
                         {formatMxn(item.amount)}
@@ -241,10 +264,10 @@ export default function HomePage() {
                       <span
                         className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           isPaid
-                            ? "bg-[#ECFDF5] text-[#059669]"
+                            ? "bg-[#ECFDF5] text-[#047857]"
                             : isPending
                               ? "bg-[#FFFBEB] text-[#B45309]"
-                              : "bg-[#F3F4F6] text-[#6B7280]"
+                              : "bg-[#F2F4F7] text-[#64748B]"
                         }`}
                       >
                         {isPaid
@@ -262,40 +285,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Modal limpio de seguridad antifraude */}
-      {showSafetyModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center">
-          <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[#111827]">
-                <ShieldCheck className="h-5 w-5 text-[#059669]" />
-                <h3 className="text-base font-black">
-                  Cobro seguro sin contracargos
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSafetyModal(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F3F4F6] text-[#374151]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="mt-3 text-sm font-medium leading-relaxed text-[#4B5563]">
-              Entrega la mercancía únicamente cuando tu pantalla cambie a{" "}
-              <span className="font-bold text-[#059669]">VERDE</span> y escuches
-              el monto confirmado por voz en tu bocina.
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowSafetyModal(false)}
-              className="bg-purple-cta mt-4 w-full rounded-full py-3 text-sm font-extrabold text-white"
-            >
-              Entendido
-            </button>
-          </div>
-        </div>
-      )}
+      <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#94A3B8]">
+        <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
+        <span>Confirmación por voz y pantalla verde antifraude</span>
+      </div>
     </div>
   );
 }

@@ -56,7 +56,7 @@ export function ChargeQrSheet({
       width: 240,
       margin: 3,
       errorCorrectionLevel: "M",
-      color: { dark: "#1F1235", light: "#FFFFFF" },
+      color: { dark: "#0F172A", light: "#FFFFFF" },
     })
       .then(setQrSvg)
       .catch(() => setQrSvg(""));
@@ -298,11 +298,11 @@ export function ChargeQrSheet({
 
   // ESTADO 3: CUADRO DE COBRO ESTILO STANDEE DE MOSTRADOR (INDIA / CHINA)
   return (
-    <div className="bg-lavender-canvas fixed inset-0 z-50 mx-auto flex max-w-md flex-col justify-between overflow-y-auto text-[#1F1235]">
+    <div className="bg-clip-canvas fixed inset-0 z-50 mx-auto flex max-w-md flex-col justify-between overflow-y-auto text-[#0F172A]">
       <div className="bg-purple-header flex items-center justify-between px-5 py-4 text-white shadow-md">
         <div>
           <p className="text-base font-black">Muéstrale este cuadro a tu cliente</p>
-          <p className="flex items-center gap-1.5 text-xs font-bold text-purple-100">
+          <p className="flex items-center gap-1.5 text-xs font-bold text-indigo-100">
             <Clock className="h-3.5 w-3.5" />
             <span>Válido por {mm}:{ss} min</span>
           </p>
@@ -323,7 +323,7 @@ export function ChargeQrSheet({
           <p className="mt-0.5 text-5xl font-black tracking-tight text-[#111827]">
             {formatMxn(charge.amount)}
           </p>
-          <p className="mt-0.5 text-sm font-bold capitalize text-[#5F259F]">
+          <p className="mt-0.5 text-sm font-bold capitalize text-[#4F46E5]">
             {amountToSpanishWords(charge.amount)}
           </p>
 

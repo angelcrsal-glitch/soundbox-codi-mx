@@ -62,8 +62,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ charge: existing, idempotent: true });
     }
 
-    const concept = (body.concept || "Venta en mostrador").trim().slice(0, 60);
-    const sellerName = (body.seller_name || "Carlos (Mostrador)")
+    const concept = (body.concept || "Cobro CoDi").trim().slice(0, 60);
+    const sellerName = (body.seller_name || "Caja principal")
       .trim()
       .slice(0, 40);
     const appUrl = getPublicAppUrl(request.headers.get("origin"));

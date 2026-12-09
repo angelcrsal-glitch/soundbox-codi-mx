@@ -1,29 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
     <linearGradient id="sb-bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6D28D9"/>
-      <stop offset="100%" stop-color="#43147B"/>
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#3730A3"/>
     </linearGradient>
     <linearGradient id="sb-wave" x1="270" y1="150" x2="400" y2="360" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#C7D2FE"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="116" fill="url(#sb-bg)"/>
-  <!-- Marco minimalista tipo bocina / terminal QR -->
   <rect x="96" y="136" width="196" height="240" rx="34" fill="#FFFFFF"/>
-  <!-- Módulos QR limpios dentro de la bocina -->
-  <rect x="130" y="170" width="54" height="54" rx="12" stroke="#4C1D95" stroke-width="14"/>
-  <rect x="150" y="190" width="14" height="14" rx="4" fill="#4C1D95"/>
-  <rect x="206" y="170" width="52" height="54" rx="12" fill="#EDE9FE"/>
-  <circle cx="232" cy="197" r="12" fill="#5F259F"/>
-  <rect x="130" y="246" width="54" height="54" rx="12" fill="#EDE9FE"/>
-  <rect x="148" y="264" width="18" height="18" rx="5" fill="#5F259F"/>
+  <rect x="130" y="170" width="54" height="54" rx="12" stroke="#3730A3" stroke-width="14"/>
+  <rect x="150" y="190" width="14" height="14" rx="4" fill="#3730A3"/>
+  <rect x="206" y="170" width="52" height="54" rx="12" fill="#EEF2FF"/>
+  <circle cx="232" cy="197" r="12" fill="#4F46E5"/>
+  <rect x="130" y="246" width="54" height="54" rx="12" fill="#EEF2FF"/>
+  <rect x="148" y="264" width="18" height="18" rx="5" fill="#4F46E5"/>
   <rect x="206" y="246" width="52" height="54" rx="14" fill="#10B981"/>
   <path d="M220 273L229 282L245 264" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Ranura inferior de altavoz -->
-  <rect x="152" y="328" width="84" height="14" rx="7" fill="#C4B5FD"/>
-  <!-- Ondas de voz / confirmación instantánea -->
+  <rect x="152" y="328" width="84" height="14" rx="7" fill="#C7D2FE"/>
   <path d="M324 206C346 232 346 280 324 306" stroke="url(#sb-wave)" stroke-width="22" stroke-linecap="round"/>
   <path d="M366 168C404 214 404 298 366 344" stroke="url(#sb-wave)" stroke-width="22" stroke-linecap="round"/>
   <circle cx="404" cy="134" r="18" fill="#10B981"/>
