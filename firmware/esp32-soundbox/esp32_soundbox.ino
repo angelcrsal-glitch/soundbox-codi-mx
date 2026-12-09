@@ -1,7 +1,7 @@
 /*
  * ============================================================================
- * Soundbox CoDi MX — Firmware Unificado (Simulador Wokwi + ESP32 Físico)
- * Plan Maestro Hackatón México 2026 (V5)
+ * Soundbox CoDi MX — Firmware Unificado (Estilo Paytm/PhonePe India & Alipay China)
+ * Plan Maestro Hackatón México 2026 (V5) — SIN PANTALLA OLED (100% Voz + LED + Botón)
  *
  * MAPA COMPLETO DE PINES Y RESISTENCIAS:
  *
@@ -17,22 +17,20 @@
  *    • ESP32 GPIO 4    ---> Resistencia 220 Ω (Rojo-Rojo-Café-Oro) ---> Pata larga (+) LED Verde
  *                           Pata corta (-) LED Verde ---> ESP32 GND
  *
- * C) EXTRAS DE LA MAQUETA / SIMULADOR (Opcionales en físico):
- *    • ESP32 GPIO 18   ---> Piezo Buzzer (+) y (-) a GND (0 resistencias)
- *    • ESP32 GPIO 19   ---> Botón "Repetir cobro" a GND (usa INPUT_PULLUP interno de 45 kΩ)
- *    • ESP32 GPIO 21   ---> Pantalla OLED SDA (trae pull-up de 4.7 kΩ en su módulo)
- *    • ESP32 GPIO 22   ---> Pantalla OLED SCL (alimentar OLED con 3V3 y GND)
+ * C) BOTÓN SUPERIOR "REPETIR ÚLTIMO COBRO" (Estándar Soundbox India/China):
+ *    • ESP32 GPIO 19   ---> Botón táctil a GND (usa INPUT_PULLUP interno de 45 kΩ, 0 resistencias)
+ *
+ * D) RESPALDO SOLO PARA SIMULADOR WOKWI:
+ *    • ESP32 GPIO 18   ---> Piezo Buzzer (+) y (-) a GND (para oír el timbre en Wokwi)
  * ============================================================================
  */
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <esp_wifi.h>
 #include <WiFiClientSecure.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
-#include <Wire.h>
-#include <Adafruit_GFX.h>
-#include <Adafruit_SSD1306.h>
 
 #ifndef WOKWI_SIMULATION
 #include <LittleFS.h>
@@ -41,26 +39,19 @@
 
 #include "secrets.h"
 
-// Pines I2S hacia MAX98357A (Voz real en hardware físico)
+// Pines I2S hacia MAX98357A (Voz real 3W en hardware físico)
 #define I2S_LRC       25
 #define I2S_BCLK      26
 #define I2S_DOUT      27
 
-// Pines de indicadores, botón y pantalla (Simulador + Físico)
+// Pines de indicadores y botón físico estilo Soundbox India/China
 #define LED_ONBOARD    2
 #define LED_EXTERNAL   4   // Protegido con resistencia externa de 220 Ohm
-#define BUZZER_PIN    18   // Timbre piezoeléctrico
-#define BTN_REPLAY    19   // Usa INPUT_PULLUP interno (sin resistencia externa)
-#define OLED_SDA      21
-#define OLED_SCL      22
-
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
+#define BUZZER_PIN    18   // Timbre piezoeléctrico en simulador Wokwi
+#define BTN_REPLAY    19   // Botón "Repetir último cobro" (INPUT_PULLUP interno)
 
 WiFiClientSecure wifiClient;
 PubSubClient mqttClient(wifiClient);
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
-bool hasOled = false;
 
 #ifndef WOKWI_SIMULATION
 Audio audio;
@@ -76,7 +67,7 @@ const int DEDUP_SIZE = 16;
 String recentCharges[DEDUP_SIZE];
 int dedupIndex = 0;
 
-// Memoria del último cobro para el botón físico de "Repetir" (GPIO 19)
+// Memoria del último cobro para el botón superior "Repetir" (GPIO 19)
 double lastAmount = 0.0;
 String lastSpokenText = "";
 String lastAudioUrl = "";
@@ -98,49 +89,6 @@ void rememberCharge(const String &chargeId) {
   dedupIndex = (dedupIndex + 1) % DEDUP_SIZE;
 }
 
-void renderOledStandby(const char *statusLine) {
-  if (!hasOled) return;
-  display.clearDisplay();
-  display.setTextColor(SSD1306_WHITE);
-  display.setTextSize(1);
-  display.setCursor(0, 0);
-  display.println("SOUNDBOX CODI MX");
-  display.drawLine(0, 11, 127, 11, SSD1306_WHITE);
-  display.setCursor(0, 18);
-  display.println(statusLine);
-  display.setCursor(0, 34);
-  display.println("Esperando cobro...");
-  display.setCursor(0, 52);
-  display.print("Topico: ");
-  display.println(MQTT_TOPIC_PREFIX);
-  display.display();
-}
-
-void renderOledPaid(double amount, const String &sellerName) {
-  if (!hasOled) return;
-  display.clearDisplay();
-  display.setTextColor(SSD1306_WHITE);
-  display.setTextSize(1);
-  display.setCursor(16, 0);
-  display.println("PAGO CONFIRMADO");
-  display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
-
-  display.setTextSize(2);
-  display.setCursor(4, 18);
-  display.print("$");
-  display.println(String(amount, 2));
-
-  display.setTextSize(1);
-  display.setCursor(4, 42);
-  display.println("SI PAGO (0% COMISION)");
-  if (sellerName.length() > 0) {
-    display.setCursor(4, 54);
-    display.print("Caja: ");
-    display.println(sellerName);
-  }
-  display.display();
-}
-
 void playBuzzerChime() {
   // Acorde ascendente de caja registradora (Do6 -> Mi6 -> Sol6 -> Do7)
   const int notes[] = { 1047, 1319, 1568, 2093 };
@@ -158,7 +106,7 @@ void triggerPaymentConfirmation(
     const String &audioUrl,
     const String &sellerName) {
   Serial.println("================================================");
-  Serial.println("[Soundbox] ¡SÍ PAGÓ! Monto: $" + String(amount, 2) + " MXN");
+  Serial.println("[Soundbox] ¡SÍ PAGÓ! Monto: $" + String(amount, 2) + " MXN (" + sellerName + ")");
   Serial.println("[Soundbox] Voz: " + spokenText);
   Serial.println("================================================");
 
@@ -166,8 +114,6 @@ void triggerPaymentConfirmation(
   digitalWrite(LED_ONBOARD, HIGH);
   digitalWrite(LED_EXTERNAL, HIGH);
   ledOffAt = millis() + 4000;
-
-  renderOledPaid(amount, sellerName);
 
 #ifdef WOKWI_SIMULATION
   // En simulador Wokwi sonamos el timbre piezoeléctrico en GPIO 18
@@ -220,30 +166,34 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length) {
 
 void connectWiFi() {
   if (WiFi.status() == WL_CONNECTED) return;
+  WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false); // Crítico para Hotspot de iPhone (evita perder paquetes EAPOL WPA2/WPA3)
 
 #ifdef WOKWI_SIMULATION
   Serial.print("[WiFi Simulador] Conectando a Wokwi-GUEST");
   WiFi.begin("Wokwi-GUEST", "", 6);
 #else
-  Serial.print("[WiFi] Conectando a ");
+  Serial.print("[WiFi] Conectando a \"");
   Serial.print(WIFI_SSID);
+  Serial.print("\"");
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 #endif
 
   int attempts = 0;
-  while (WiFi.status() != WL_CONNECTED && attempts < 30) {
-    delay(300);
+  while (WiFi.status() != WL_CONNECTED && attempts < 45) {
+    delay(350);
     Serial.print(".");
     attempts++;
   }
 
   if (WiFi.status() == WL_CONNECTED) {
-    Serial.print("\n[WiFi] Conectado. IP: ");
+    Serial.print("\n[WiFi] Conectado con exito! IP asignada: ");
     Serial.println(WiFi.localIP());
-    renderOledStandby("WiFi OK -> Conectando TLS");
   } else {
-    Serial.println("\n[WiFi] Reintentando en bucle...");
+    Serial.print("\n[WiFi] No enlazo (status=");
+    Serial.print(WiFi.status());
+    Serial.println("). Reintentando...");
   }
 }
 
@@ -261,7 +211,6 @@ bool reconnectMqtt() {
     Serial.println("[MQTT] Escuchando pagos en: " + topicPaid);
     mqttClient.publish(topicStatus.c_str(), "{\"online\":true}", true);
     mqttClient.subscribe(topicPaid.c_str(), 1);
-    renderOledStandby("LISTA (MQTT TLS OK)");
     return true;
   }
   Serial.print("[MQTT] Fallo conexion rc=");
@@ -293,11 +242,9 @@ void setup() {
   digitalWrite(LED_ONBOARD, LOW);
   digitalWrite(LED_EXTERNAL, LOW);
 
-  Wire.begin(OLED_SDA, OLED_SCL);
-  if (display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
-    hasOled = true;
-    renderOledStandby("Iniciando Soundbox...");
-  }
+  WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
+    Serial.printf("\n[WiFi Evento] Desconectado reason=%d\n", info.wifi_sta_disconnected.reason);
+  }, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
 
 #ifndef WOKWI_SIMULATION
   if (!LittleFS.begin(true)) {
@@ -326,10 +273,9 @@ void loop() {
     digitalWrite(LED_ONBOARD, LOW);
     digitalWrite(LED_EXTERNAL, LOW);
     ledOffAt = 0;
-    renderOledStandby("LISTA (MQTT TLS OK)");
   }
 
-  // Botón físico "Repetir último cobro" (GPIO 19 a GND, activo en LOW por INPUT_PULLUP)
+  // Botón superior "Repetir último cobro" (GPIO 19 a GND, activo en LOW por INPUT_PULLUP)
   if (digitalRead(BTN_REPLAY) == LOW && millis() - lastButtonPress > 800) {
     lastButtonPress = millis();
     if (lastSpokenText.length() > 0) {
