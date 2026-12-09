@@ -61,6 +61,7 @@ bool playPendingTtsAfterChime = false;
 bool fetchAndPlayTtsNow = false;
 bool replayCachedTtsAfterChime = false;
 bool playCachedTtsNow = false;
+bool playingTtsSpeech = false;
 #endif
 
 String topicPaid = String(MQTT_TOPIC_PREFIX) + "/paid";
@@ -126,6 +127,7 @@ void triggerPaymentConfirmation(
   // En ESP32 físico: respaldo sonoro instantáneo (<200ms) + voz española I2S (MAX98357A)
   fetchAndPlayTtsNow = false;
   playCachedTtsNow = false;
+  playingTtsSpeech = false;
   if (LittleFS.exists("/chime.wav")) {
     pendingAudioUrl = audioUrl;
     playPendingTtsAfterChime = audioUrl.length() > 0 || replayCachedTtsAfterChime;
@@ -229,6 +231,28 @@ bool reconnectMqtt() {
 }
 
 #ifndef WOKWI_SIMULATION
+static inline int16_t boostAndSoftLimit(int16_t in, int mulNum, int mulDen) {
+  int32_t x = ((int32_t)in * mulNum) / mulDen;
+  // Compresión suave por encima de 24000 para máxima potencia sin chasquidos en bocina 1.5W
+  if (x > 24000) x = 24000 + ((x - 24000) >> 2);
+  else if (x < -24000) x = -24000 + ((x + 24000) >> 2);
+  if (x > 32767) return 32767;
+  if (x < -32768) return -32768;
+  return (int16_t)x;
+}
+
+void audio_process_i2s(uint32_t *sample, bool *continueI2S) {
+  *continueI2S = true;
+  int16_t left  = (int16_t)((*sample >> 16) & 0xFFFF);
+  int16_t right = (int16_t)(*sample & 0xFFFF);
+  // Voz TTS: boost 3.0x (+9.5 dB) con soft-limiter; chime.wav: boost 1.5x (+3.5 dB)
+  int mulNum = playingTtsSpeech ? 3 : 3;
+  int mulDen = playingTtsSpeech ? 1 : 2;
+  int16_t outL = boostAndSoftLimit(left, mulNum, mulDen);
+  int16_t outR = boostAndSoftLimit(right, mulNum, mulDen);
+  *sample = ((uint32_t)(uint16_t)outL << 16) | (uint16_t)outR;
+}
+
 void audio_info(const char *info) {
   Serial.print("[Audio] ");
   Serial.println(info);
@@ -273,6 +297,7 @@ bool downloadAndPlayTts(const String &url) {
 
   if (ok && LittleFS.exists("/tts.mp3")) {
     Serial.printf("[Audio Voz] Reproduciendo /tts.mp3 (heap libre=%u)\n", ESP.getFreeHeap());
+    playingTtsSpeech = true;
     return audio.connecttoFS(LittleFS, "/tts.mp3");
   }
   Serial.println("[Audio Voz] No se pudo reproducir TTS remoto.");
@@ -316,7 +341,7 @@ void setup() {
     Serial.println("[LittleFS] Montado correctamente.");
   }
   audio.setPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
-  audio.setVolume(18); // 0..21 — volumen alto para calle/mercado
+  audio.setVolume(21); // 21/21 = 100% escala completa I2S para bocina 8 Ohm 1.5W
 #endif
 
   connectWiFi();
@@ -332,6 +357,7 @@ void loop() {
   audio.loop();
   if (playCachedTtsNow) {
     playCachedTtsNow = false;
+    playingTtsSpeech = true;
     audio.connecttoFS(LittleFS, "/tts.mp3");
   }
   if (fetchAndPlayTtsNow) {
