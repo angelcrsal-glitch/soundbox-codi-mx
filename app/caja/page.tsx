@@ -11,7 +11,6 @@ import {
   WifiOff,
 } from "lucide-react";
 import { ChargeQrSheet } from "@/components/caja/ChargeQrSheet";
-import { VoiceAmountButton } from "@/components/caja/VoiceAmountButton";
 import { BrandLogo } from "@/components/mobile/BrandLogo";
 import {
   getDisplayBusinessName,
@@ -25,7 +24,6 @@ import {
 import { amountToSpanishWords, formatMxn } from "@/lib/spanish-amount";
 import type { Charge, OfflineQueueItem } from "@/lib/types";
 
-const QUICK_AMOUNTS = [35, 50, 80, 100, 150, 200];
 const KEYPAD_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "BORRAR"];
 
 export default function CajaRapidaPage() {
@@ -106,12 +104,6 @@ export default function CajaRapidaPage() {
       if (Number.parseFloat(next) > 8000) return prev;
       return next;
     });
-  };
-
-  const handleQuickAmount = (amount: number) => {
-    navigator.vibrate?.(14);
-    setErrorMsg(null);
-    setRawAmount(String(amount));
   };
 
   const handleSyncOffline = async () => {
@@ -206,172 +198,125 @@ export default function CajaRapidaPage() {
   };
 
   return (
-    <div className="flex flex-col gap-3 px-4 pt-4">
-      {/* Cabecera minimalista con logo discreto */}
-      <header className="flex items-center justify-between py-1">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <BrandLogo size="xs" />
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#4F46E5]">
-              {businessDisplayName}
-            </p>
-          </div>
-          <h1 className="mt-0.5 text-xl font-black tracking-tight text-[#0F172A]">
-            Cobrar · {sellerName}
-          </h1>
+    <div className="flex min-h-[calc(100dvh-6.25rem)] flex-col justify-between px-5 pt-4 pb-2">
+      {/* Cabecera mínima (1 sola línea) */}
+      <header className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <BrandLogo size="xs" />
+          <span className="truncate text-xs font-bold text-[#64748B]">
+            {businessDisplayName}
+          </span>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1.5 text-xs font-extrabold text-[#047857]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-          <span>0% comisión</span>
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          {rawAmount !== "0" && (
+            <button
+              type="button"
+              onClick={() => setRawAmount("0")}
+              aria-label="Limpiar monto"
+              className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2.5 py-1.5 text-xs font-bold text-[#4F46E5] transition active:scale-95"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Limpiar</span>
+            </button>
+          )}
+
+          <select
+            value={sellerName}
+            onChange={(e) => setSellerName(e.target.value)}
+            aria-label="Quién atiende"
+            className="max-w-[140px] truncate rounded-full bg-[#F2F4F7] px-3 py-1.5 text-xs font-bold text-[#0F172A] focus:outline-none"
+          >
+            {config.collaborators.map((collab) => (
+              <option key={collab} value={collab}>
+                {collab}
+              </option>
+            ))}
+          </select>
+        </div>
       </header>
 
-      <div className="flex flex-col gap-3">
-        {/* Aviso sencillo solo si falta señal o hay cobros pendientes de revisar */}
-        {(offlineQueue.length > 0 || !isOnline) && (
-          <div className="rounded-2xl border border-[#FCD34D] bg-[#FFFBEB] p-3 text-sm text-[#92400E]">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-extrabold">
-                {isOnline ? (
-                  <CloudOff className="h-5 w-5 shrink-0 text-[#D97706]" />
-                ) : (
-                  <WifiOff className="h-5 w-5 shrink-0 text-[#D97706]" />
-                )}
-                <span>
-                  {!isOnline
-                    ? "Sin internet ahorita: tus cobros se guardan aquí."
-                    : `Tienes ${offlineQueue.length} cobro(s) pendiente(s) de revisar.`}
-                </span>
-              </div>
-              {isOnline && offlineQueue.length > 0 && (
-                <button
-                  type="button"
-                  disabled={syncingQueue}
-                  onClick={handleSyncOffline}
-                  className="flex shrink-0 items-center gap-1 rounded-xl bg-[#D97706] px-3 py-2 text-xs font-black text-white"
-                >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 ${syncingQueue ? "animate-spin" : ""}`}
-                  />
-                  <span>Revisar</span>
-                </button>
+      {/* Aviso compacto solo si falta señal o hay cobros pendientes */}
+      {(offlineQueue.length > 0 || !isOnline) && (
+        <div className="mt-2 rounded-2xl border border-[#FCD34D] bg-[#FFFBEB] px-3 py-2 text-xs text-[#92400E]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold">
+              {isOnline ? (
+                <CloudOff className="h-4 w-4 shrink-0 text-[#D97706]" />
+              ) : (
+                <WifiOff className="h-4 w-4 shrink-0 text-[#D97706]" />
               )}
+              <span>
+                {!isOnline
+                  ? "Sin internet: cobros guardados localmente."
+                  : `${offlineQueue.length} cobro(s) pendiente(s) por revisar.`}
+              </span>
             </div>
-            {syncNotice && (
-              <p className="mt-1 text-xs font-bold">{syncNotice}</p>
-            )}
-          </div>
-        )}
-
-        {/* Visor Blanco Minimalista */}
-        <section className="card-clean rounded-3xl p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#64748B]">
-              ¿Cuánto vas a cobrar?
-            </span>
-            {rawAmount !== "0" ? (
+            {isOnline && offlineQueue.length > 0 && (
               <button
                 type="button"
-                onClick={() => setRawAmount("0")}
-                className="inline-flex items-center gap-1 rounded-full bg-[#F2F4F7] px-3 py-1 text-xs font-bold text-[#334155] active:scale-95"
+                disabled={syncingQueue}
+                onClick={handleSyncOffline}
+                className="flex shrink-0 items-center gap-1 rounded-full bg-[#D97706] px-2.5 py-1 text-[11px] font-extrabold text-white"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Limpiar</span>
+                <RefreshCw
+                  className={`h-3 w-3 ${syncingQueue ? "animate-spin" : ""}`}
+                />
+                <span>Revisar</span>
               </button>
-            ) : (
-              <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-xs font-bold text-[#4F46E5]">
-                CoDi®
-              </span>
             )}
           </div>
+          {syncNotice && (
+            <p className="mt-1 text-[11px] font-bold">{syncNotice}</p>
+          )}
+        </div>
+      )}
 
-          <div className="my-1.5 flex items-baseline justify-center gap-1">
-            <span className="text-3xl font-black text-[#4F46E5]">$</span>
-            <span className="text-6xl font-black tracking-tight text-[#0F172A]">
-              {rawAmount}
-            </span>
-          </div>
+      {/* Visor limpio centrado directo sobre el lienzo */}
+      <section className="my-auto flex flex-col items-center py-4 text-center">
+        <div className="flex items-baseline justify-center gap-1">
+          <span className="text-4xl font-extrabold text-[#4F46E5]">$</span>
+          <span className="text-7xl font-black tracking-tight text-[#0F172A]">
+            {rawAmount}
+          </span>
+        </div>
 
-          <p className="min-h-[22px] text-center text-sm font-bold capitalize text-[#4F46E5]">
-            {numericAmount > 0
-              ? amountToSpanishWords(numericAmount)
-              : "Ingresa el monto"}
-          </p>
+        <p
+          className={`mt-1.5 min-h-[20px] text-xs font-semibold ${
+            numericAmount > 0 ? "capitalize text-[#4F46E5]" : "text-[#94A3B8]"
+          }`}
+        >
+          {numericAmount > 0
+            ? amountToSpanishWords(numericAmount)
+            : "CoDi® · 0% comisión"}
+        </p>
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <input
-              type="text"
-              value={concept}
-              onChange={(e) => setConcept(e.target.value)}
-              placeholder="Concepto (opcional)"
-              className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-            />
-            <select
-              value={sellerName}
-              onChange={(e) => setSellerName(e.target.value)}
-              aria-label="Quién atiende"
-              className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-            >
-              {config.collaborators.map((collab) => (
-                <option key={collab} value={collab}>
-                  {collab}
-                </option>
-              ))}
-            </select>
-          </div>
-        </section>
-
-        {/* Precios rápidos limpios (3x2) */}
-        <section aria-label="Precios rápidos">
-          <div className="grid grid-cols-3 gap-2">
-            {QUICK_AMOUNTS.map((amt) => {
-              const selected = numericAmount === amt;
-              return (
-                <button
-                  key={amt}
-                  type="button"
-                  onClick={() => handleQuickAmount(amt)}
-                  className={`min-h-[44px] rounded-full text-sm font-extrabold transition-all active:scale-95 ${
-                    selected
-                      ? "bg-[#4F46E5] text-white shadow-sm shadow-indigo-700/20"
-                      : "card-clean text-[#0F172A]"
-                  }`}
-                >
-                  ${amt}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Dictado por voz en lavanda suave */}
-        <VoiceAmountButton
-          onAmountDetected={(amount) => {
-            setRawAmount(String(amount));
-            setErrorMsg(null);
-          }}
+        <input
+          type="text"
+          value={concept}
+          onChange={(e) => setConcept(e.target.value)}
+          placeholder="Agregar concepto (opcional)"
+          aria-label="Concepto del cobro"
+          className="mt-4 w-full max-w-[260px] rounded-full bg-[#F2F4F7]/80 px-4 py-2 text-center text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:bg-[#EEF2FF]/70 focus:outline-none"
         />
+      </section>
 
-        {/* Teclado minimalista tipo calculadora */}
-        <section aria-label="Números grandes">
-          <div className="grid grid-cols-3 gap-2">
+      {/* Teclado numérico plano + botones de acción */}
+      <div className="space-y-3">
+        <section aria-label="Teclado numérico">
+          <div className="grid grid-cols-3 gap-x-4 gap-y-2">
             {KEYPAD_KEYS.map((key) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => handleKeyPress(key)}
-                className="key-cashier card-clean flex items-center justify-center gap-1.5 rounded-2xl text-[#111827] transition active:scale-95 active:bg-[#F3F4F6]"
+                aria-label={key === "BORRAR" ? "Borrar" : key}
+                className="flex h-14 items-center justify-center rounded-2xl text-3xl font-semibold text-[#0F172A] transition select-none active:scale-95 active:bg-[#EEF2FF]"
               >
                 {key === "BORRAR" ? (
-                  <>
-                    <Delete className="h-5 w-5 text-[#DC2626]" />
-                    <span className="text-sm font-bold text-[#DC2626]">
-                      Borrar
-                    </span>
-                  </>
+                  <Delete className="h-6 w-6 text-[#64748B]" />
                 ) : (
-                  <span className="text-2xl font-bold">{key}</span>
+                  <span>{key}</span>
                 )}
               </button>
             ))}
@@ -379,20 +324,19 @@ export default function CajaRapidaPage() {
         </section>
 
         {errorMsg && (
-          <p className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-center text-sm font-bold text-[#B91C1C]">
+          <p className="rounded-2xl bg-[#FEF2F2] px-4 py-2 text-center text-xs font-bold text-[#DC2626]">
             {errorMsg}
           </p>
         )}
 
-        {/* Botón principal COBRAR + opción WhatsApp */}
-        <section className="space-y-2 pb-4 pt-1">
+        <section className="space-y-1">
           <button
             type="button"
             disabled={creating}
             onClick={() => createCharge(false)}
-            className="bg-brand-cta tap-target flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-4 text-lg font-black text-white shadow-lg shadow-indigo-700/20 active:scale-[0.98] disabled:opacity-60"
+            className="bg-brand-cta tap-target flex w-full items-center justify-center gap-2 rounded-full py-4 text-base font-extrabold text-white shadow-lg shadow-indigo-600/20 transition active:scale-[0.98] disabled:opacity-50"
           >
-            <QrCode className="h-6 w-6" />
+            <QrCode className="h-5 w-5" />
             <span>
               {creating
                 ? "Generando QR..."
@@ -404,9 +348,9 @@ export default function CajaRapidaPage() {
             type="button"
             disabled={creating}
             onClick={() => createCharge(true)}
-            className="card-clean tap-target flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-[#334155] active:bg-[#F8FAFC] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-1.5 py-2 text-xs font-bold text-[#4F46E5] transition active:opacity-70 disabled:opacity-50"
           >
-            <MessageCircle className="h-4 w-4 text-[#4F46E5]" />
+            <MessageCircle className="h-4 w-4" />
             <span>Enviar cobro por WhatsApp</span>
           </button>
         </section>
