@@ -57,7 +57,7 @@ export function BrandLogo({
 
         {/* Capa Liquid Glass estilo iPhone encima del logo */}
         <span className="iphone-glass-cap pointer-events-none absolute inset-0 z-10 rounded-[inherit]" />
-        <span className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[48%] rounded-t-[inherit] bg-gradient-to-b from-white/55 via-white/15 to-transparent" />
+        <span className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[42%] rounded-t-[inherit] bg-gradient-to-b from-white/28 via-white/5 to-transparent" />
       </span>
       {showWordmark && (
         <span className="text-xs font-extrabold tracking-tight text-[#0F172A]">

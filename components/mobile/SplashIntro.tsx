@@ -88,7 +88,7 @@ export function SplashIntro() {
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[48%] rounded-t-[inherit] bg-gradient-to-b from-white/55 via-white/15 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[42%] rounded-t-[inherit] bg-gradient-to-b from-white/28 via-white/5 to-transparent"
           />
         </div>
 

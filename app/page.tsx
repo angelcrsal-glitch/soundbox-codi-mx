@@ -70,8 +70,8 @@ export default function HomePage() {
 
         <Link
           href="/hardware"
-          aria-label="Estado de Soundbox"
-          className="card-clean flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[#0F172A] transition active:scale-95"
+          aria-label="Conectar Soundbox"
+          className="card-clean flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold text-[#0F172A] transition active:scale-95"
         >
           <span
             className={`h-2 w-2 rounded-full ${
@@ -79,6 +79,7 @@ export default function HomePage() {
             }`}
           />
           <Icon3D name="soundbox" size={20} />
+          <span>Conectar</span>
         </Link>
       </header>
 
