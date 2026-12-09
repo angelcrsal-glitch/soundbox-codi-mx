@@ -13,6 +13,11 @@ import { SoundboxPairingWizard } from "@/components/hardware/SoundboxPairingWiza
 import { BrandLogo } from "@/components/mobile/BrandLogo";
 import { Icon3D, type Icon3DName } from "@/components/mobile/Icon3D";
 import {
+  clearPinSessionUnlock,
+  markPinSessionUnlocked,
+  PinGate,
+} from "@/components/mobile/PinGate";
+import {
   resetMerchantConfig,
   useMerchantConfig,
 } from "@/lib/merchant-config";
@@ -210,6 +215,7 @@ export default function ConfiguracionPage() {
   ];
 
   return (
+    <PinGate title="Configuración protegida">
     <div className="flex flex-col bg-white pb-8">
       {/* Dos accesos rápidos superiores estilo Clip con íconos 3D */}
       <div className="grid grid-cols-2 gap-3 bg-[#F7F8FA] px-4 pt-5 pb-4">
@@ -630,10 +636,20 @@ export default function ConfiguracionPage() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  const cleanPin = pinDraft.trim();
+                  if (cleanPin.length > 0 && cleanPin.length !== 4) {
+                    setSavedNotice("El PIN debe tener 4 dígitos (o déjalo vacío).");
+                    return;
+                  }
                   updateConfig({
-                    securityPin: pinDraft.trim(),
+                    securityPin: cleanPin,
                     biometricsEnabled: biometricsDraft,
                   });
+                  if (cleanPin.length === 4) {
+                    markPinSessionUnlocked();
+                  } else {
+                    clearPinSessionUnlock();
+                  }
                   flashSaved("Preferencias de seguridad guardadas.");
                 }}
                 className="space-y-4"
@@ -754,6 +770,7 @@ export default function ConfiguracionPage() {
               <button
                 type="button"
                 onClick={() => {
+                  clearPinSessionUnlock();
                   resetMerchantConfig();
                   setConfirmLogout(false);
                 }}
@@ -766,5 +783,6 @@ export default function ConfiguracionPage() {
         </div>
       )}
     </div>
+    </PinGate>
   );
 }

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/mobile/BrandLogo";
 import { Icon3D } from "@/components/mobile/Icon3D";
+import { PinGate } from "@/components/mobile/PinGate";
 import {
   getDisplayBusinessName,
   useMerchantConfig,
@@ -78,6 +79,7 @@ export default function PanelDuenoPage() {
     : "#";
 
   return (
+    <PinGate title="Actividad protegida">
     <div className="flex flex-col gap-5 px-4 pt-6 pb-8">
       {/* Cabecera minimalista con logo discreto */}
       <header className="flex items-center justify-between gap-3">
@@ -261,5 +263,6 @@ export default function PanelDuenoPage() {
         <span>Mandar resumen por WhatsApp</span>
       </a>
     </div>
+    </PinGate>
   );
 }

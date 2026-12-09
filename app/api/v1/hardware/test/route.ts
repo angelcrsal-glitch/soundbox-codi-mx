@@ -20,6 +20,13 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "Simulación deshabilitada en producción" },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = (await request.json()) as {
       action?: "simulate_paid" | "simulate_expired" | "ping_soundbox";
