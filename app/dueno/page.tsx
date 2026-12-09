@@ -5,12 +5,11 @@ import {
   CheckCircle2,
   Clock,
   MessageCircle,
-  PiggyBank,
   RefreshCw,
   ShieldAlert,
-  Users,
 } from "lucide-react";
 import { BrandLogo } from "@/components/mobile/BrandLogo";
+import { Icon3D } from "@/components/mobile/Icon3D";
 import {
   getDisplayBusinessName,
   useMerchantConfig,
@@ -146,8 +145,8 @@ export default function PanelDuenoPage() {
 
       {/* Tarjeta de ahorro */}
       <section className="card-clean flex items-center gap-3.5 rounded-2xl p-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#10B981]">
-          <PiggyBank className="h-5 w-5" />
+        <div className="icon-3d-well flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+          <Icon3D name="savings" size={28} />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold text-[#64748B]">
@@ -162,7 +161,7 @@ export default function PanelDuenoPage() {
       {/* Ventas por persona */}
       <section className="card-clean rounded-2xl p-4">
         <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-          <Users className="h-4 w-4 text-[#4F46E5]" />
+          <Icon3D name="team" size={20} />
           <span>Ventas por persona</span>
         </div>
 

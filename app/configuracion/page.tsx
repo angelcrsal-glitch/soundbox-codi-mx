@@ -4,22 +4,14 @@ import { useEffect, useState } from "react";
 import {
   CheckCircle2,
   ChevronRight,
-  FileText,
-  Headphones,
-  Landmark,
-  Lock,
-  MonitorSmartphone,
   Plus,
-  ShieldCheck,
-  Store,
   Trash2,
-  User,
-  Users,
   Volume2,
   X,
 } from "lucide-react";
 import { SoundboxPairingWizard } from "@/components/hardware/SoundboxPairingWizard";
 import { BrandLogo } from "@/components/mobile/BrandLogo";
+import { Icon3D, type Icon3DName } from "@/components/mobile/Icon3D";
 import {
   resetMerchantConfig,
   useMerchantConfig,
@@ -151,7 +143,7 @@ export default function ConfiguracionPage() {
     id: Exclude<ActiveSheet, null | "facturacion" | "soporte">;
     title: string;
     subtitle: string;
-    icon: typeof User;
+    icon: Icon3DName;
   }[] = [
     {
       id: "personal",
@@ -159,7 +151,7 @@ export default function ConfiguracionPage() {
       subtitle: config.ownerName
         ? `${config.ownerName} • Información de acceso.`
         : "Información de tu cuenta y acceso.",
-      icon: User,
+      icon: "user",
     },
     {
       id: "bancaria",
@@ -168,7 +160,7 @@ export default function ConfiguracionPage() {
         config.clabe.length === 18
           ? `CLABE terminación •••• ${config.clabe.slice(-4)}`
           : "Configura tu cuenta CLABE para recibir tus ventas.",
-      icon: Landmark,
+      icon: "bank",
     },
     {
       id: "negocio",
@@ -176,7 +168,7 @@ export default function ConfiguracionPage() {
       subtitle: config.businessName
         ? config.businessName
         : "Administra nombre comercial, giro y dirección.",
-      icon: Store,
+      icon: "store",
     },
     {
       id: "colaboradores",
@@ -186,7 +178,7 @@ export default function ConfiguracionPage() {
           ? "colaborador activo"
           : "colaboradores activos"
       } en caja.`,
-      icon: Users,
+      icon: "team",
     },
     {
       id: "dispositivos",
@@ -199,7 +191,7 @@ export default function ConfiguracionPage() {
                 : "Soundbox conectadas."
             }`
           : "Conecta tu Soundbox de avisos por voz.",
-      icon: MonitorSmartphone,
+      icon: "device",
     },
     {
       id: "seguridad",
@@ -207,35 +199,39 @@ export default function ConfiguracionPage() {
       subtitle: config.securityPin
         ? "PIN configurado y protección activa."
         : "PIN de acceso y protección antifraude.",
-      icon: Lock,
+      icon: "lock",
     },
     {
       id: "privacidad",
       title: "Aviso de privacidad",
       subtitle: "Lee cómo protegemos tus datos y tus cobros.",
-      icon: ShieldCheck,
+      icon: "shield",
     },
   ];
 
   return (
     <div className="flex flex-col bg-white pb-8">
-      {/* Dos accesos rápidos superiores estilo Clip */}
+      {/* Dos accesos rápidos superiores estilo Clip con íconos 3D */}
       <div className="grid grid-cols-2 gap-3 bg-[#F7F8FA] px-4 pt-5 pb-4">
         <button
           type="button"
           onClick={() => openSheet("facturacion")}
-          className="card-clean flex items-center gap-2.5 rounded-2xl px-3.5 py-3.5 text-left transition active:scale-[0.98]"
+          className="card-clean flex items-center gap-2.5 rounded-2xl px-3.5 py-3 text-left transition active:scale-[0.98]"
         >
-          <FileText className="h-4 w-4 shrink-0 text-[#4F46E5]" />
+          <div className="icon-3d-well flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+            <Icon3D name="receipt" size={22} />
+          </div>
           <span className="text-sm font-bold text-[#0F172A]">Comprobantes</span>
         </button>
 
         <button
           type="button"
           onClick={() => openSheet("soporte")}
-          className="card-clean flex items-center gap-2.5 rounded-2xl px-3.5 py-3.5 text-left transition active:scale-[0.98]"
+          className="card-clean flex items-center gap-2.5 rounded-2xl px-3.5 py-3 text-left transition active:scale-[0.98]"
         >
-          <Headphones className="h-4 w-4 shrink-0 text-[#4F46E5]" />
+          <div className="icon-3d-well flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+            <Icon3D name="support" size={22} />
+          </div>
           <span className="text-sm font-bold text-[#0F172A]">Soporte 24/7</span>
         </button>
       </div>
@@ -249,32 +245,29 @@ export default function ConfiguracionPage() {
         </h1>
 
         <div className="divide-y divide-[#F2F4F7]">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => openSheet(item.id)}
-                className="flex w-full items-center gap-3.5 py-3.5 text-left transition active:bg-[#F9FAFB]"
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2F4F7] text-[#0F172A]">
-                  <Icon className="h-5 w-5 stroke-[1.8]" />
-                </div>
+          {menuItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => openSheet(item.id)}
+              className="flex w-full items-center gap-3.5 py-3.5 text-left transition active:bg-[#F9FAFB]"
+            >
+              <div className="icon-3d-well flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
+                <Icon3D name={item.icon} size={24} />
+              </div>
 
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-bold text-[#0F172A]">
-                    {item.title}
-                  </p>
-                  <p className="truncate text-xs font-medium text-[#64748B]">
-                    {item.subtitle}
-                  </p>
-                </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[15px] font-bold text-[#0F172A]">
+                  {item.title}
+                </p>
+                <p className="truncate text-xs font-medium text-[#64748B]">
+                  {item.subtitle}
+                </p>
+              </div>
 
-                <ChevronRight className="h-4 w-4 shrink-0 text-[#94A3B8]" />
-              </button>
-            );
-          })}
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#94A3B8]" />
+            </button>
+          ))}
         </div>
       </section>
 

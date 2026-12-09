@@ -46,11 +46,11 @@ export function SplashIntro() {
       <div />
 
       <div className="flex flex-col items-center text-center">
-        <div className="animate-splash-logo mb-6 flex h-24 w-24 items-center justify-center rounded-[28px] bg-gradient-to-br from-[#6366F1] to-[#3730A3] p-4 shadow-[0_18px_40px_rgba(79,70,229,0.28)]">
+        <div className="animate-splash-logo relative mb-6 flex h-24 w-24 items-center justify-center overflow-hidden rounded-[28px] bg-gradient-to-br from-[#6366F1] via-[#4F46E5] to-[#312E81] p-4 shadow-[0_20px_44px_rgba(79,70,229,0.34)]">
           <svg
             viewBox="0 0 120 120"
             fill="none"
-            className="h-full w-full"
+            className="relative z-0 h-full w-full"
             aria-hidden="true"
           >
             <rect x="14" y="24" width="50" height="68" rx="11" fill="#FFFFFF" />
@@ -81,6 +81,15 @@ export function SplashIntro() {
             />
             <circle cx="96" cy="24" r="6" fill="#10B981" />
           </svg>
+          {/* Capa Liquid Glass estilo iPhone */}
+          <span
+            aria-hidden="true"
+            className="iphone-glass-cap pointer-events-none absolute inset-0 z-10 rounded-[inherit]"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[48%] rounded-t-[inherit] bg-gradient-to-b from-white/55 via-white/15 to-transparent"
+          />
         </div>
 
         <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3 py-1 text-xs font-extrabold tracking-wide text-[#4F46E5] ring-1 ring-[#E0E7FF]">

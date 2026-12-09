@@ -5,14 +5,12 @@ import {
   CheckCircle2,
   ChevronRight,
   Plus,
-  ShieldCheck,
-  Smartphone,
-  Speaker,
   Volume2,
   X,
 } from "lucide-react";
 import { SoundboxPairingWizard } from "@/components/hardware/SoundboxPairingWizard";
 import { BrandLogo } from "@/components/mobile/BrandLogo";
+import { Icon3D } from "@/components/mobile/Icon3D";
 import { useMerchantConfig } from "@/lib/merchant-config";
 
 interface HardwareHealthResponse {
@@ -94,8 +92,8 @@ export default function BocinaPage() {
       {/* Estado de la Bocina física de mostrador */}
       <section className="card-clean rounded-3xl p-5">
         <div className="flex items-start gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#4F46E5]">
-            <Speaker className="h-6 w-6" />
+          <div className="icon-3d-well flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl">
+            <Icon3D name="soundbox" size={32} />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -192,8 +190,8 @@ export default function BocinaPage() {
       {/* Bocina integrada en el teléfono */}
       <section className="card-clean rounded-2xl p-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#10B981]">
-            <Smartphone className="h-5 w-5" />
+          <div className="icon-3d-well flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
+            <Icon3D name="phone" size={26} />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -229,7 +227,7 @@ export default function BocinaPage() {
       </section>
 
       <div className="flex items-center justify-center gap-1.5 pt-1 text-[11px] font-medium text-[#94A3B8]">
-        <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
+        <Icon3D name="shield" size={16} />
         <span>Confirmación cifrada directo desde tu banco · CoDi®</span>
       </div>
 

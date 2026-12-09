@@ -19,9 +19,13 @@ export function BrandLogo({
     <span className={`inline-flex items-center gap-1.5 ${className}`}>
       <span
         aria-hidden="true"
-        className={`inline-flex shrink-0 items-center justify-center bg-gradient-to-br from-[#4F46E5] to-[#3730A3] shadow-sm shadow-indigo-900/15 ${SIZE_CLASSES[size]}`}
+        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-[#6366F1] via-[#4F46E5] to-[#312E81] shadow-[0_6px_14px_rgba(79,70,229,0.34)] ${SIZE_CLASSES[size]}`}
       >
-        <svg viewBox="0 0 120 120" fill="none" className="h-full w-full">
+        <svg
+          viewBox="0 0 120 120"
+          fill="none"
+          className="relative z-0 h-full w-full"
+        >
           <rect x="14" y="24" width="50" height="68" rx="11" fill="#FFFFFF" />
           <rect
             x="23"
@@ -50,6 +54,10 @@ export function BrandLogo({
           />
           <circle cx="96" cy="24" r="6.5" fill="#10B981" />
         </svg>
+
+        {/* Capa Liquid Glass estilo iPhone encima del logo */}
+        <span className="iphone-glass-cap pointer-events-none absolute inset-0 z-10 rounded-[inherit]" />
+        <span className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[48%] rounded-t-[inherit] bg-gradient-to-b from-white/55 via-white/15 to-transparent" />
       </span>
       {showWordmark && (
         <span className="text-xs font-extrabold tracking-tight text-[#0F172A]">

@@ -2,15 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ChevronRight,
-  QrCode,
-  ReceiptText,
-  Settings,
-  ShieldCheck,
-  Volume2,
-} from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { BrandLogo } from "@/components/mobile/BrandLogo";
+import { Icon3D } from "@/components/mobile/Icon3D";
 import {
   getDisplayBusinessName,
   useMerchantConfig,
@@ -51,11 +45,11 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col gap-6 px-4 pt-6 pb-8">
-      {/* Cabecera minimalista con logo discreto en miniatura */}
+      {/* Cabecera minimalista con logo discreto en miniatura con capa glass */}
       <header className="flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <BrandLogo size="xs" />
+            <BrandLogo size="sm" />
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#4F46E5]">
               CoDi® · Cobro Digital
             </span>
@@ -84,11 +78,11 @@ export default function HomePage() {
               speakerReady ? "bg-[#10B981]" : "bg-[#94A3B8]"
             }`}
           />
-          <Volume2 className="h-4 w-4 text-[#4F46E5]" />
+          <Icon3D name="soundbox" size={20} />
         </Link>
       </header>
 
-      {/* Accesos rápidos */}
+      {/* Accesos rápidos con íconos 3D */}
       <section aria-labelledby="accesos-title">
         <h2
           id="accesos-title"
@@ -102,8 +96,8 @@ export default function HomePage() {
             href="/caja"
             className="card-clean flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-center transition active:scale-95"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4F46E5]">
-              <QrCode className="h-5 w-5" />
+            <div className="icon-3d-well flex h-11 w-11 items-center justify-center rounded-2xl">
+              <Icon3D name="qr" size={28} />
             </div>
             <span className="text-[11px] font-bold leading-tight text-[#0F172A]">
               Cobrar QR
@@ -114,8 +108,8 @@ export default function HomePage() {
             href="/dueno"
             className="card-clean flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-center transition active:scale-95"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2F4F7] text-[#334155]">
-              <ReceiptText className="h-5 w-5" />
+            <div className="icon-3d-well flex h-11 w-11 items-center justify-center rounded-2xl">
+              <Icon3D name="activity" size={28} />
             </div>
             <span className="text-[11px] font-bold leading-tight text-[#0F172A]">
               Actividad
@@ -126,8 +120,8 @@ export default function HomePage() {
             href="/hardware"
             className="card-clean flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-center transition active:scale-95"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#059669]">
-              <Volume2 className="h-5 w-5" />
+            <div className="icon-3d-well flex h-11 w-11 items-center justify-center rounded-2xl">
+              <Icon3D name="soundbox" size={28} />
             </div>
             <span className="text-[11px] font-bold leading-tight text-[#0F172A]">
               Soundbox
@@ -138,8 +132,8 @@ export default function HomePage() {
             href="/configuracion"
             className="card-clean flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-center transition active:scale-95"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2F4F7] text-[#334155]">
-              <Settings className="h-5 w-5" />
+            <div className="icon-3d-well flex h-11 w-11 items-center justify-center rounded-2xl">
+              <Icon3D name="settings" size={28} />
             </div>
             <span className="text-[11px] font-bold leading-tight text-[#0F172A]">
               Ajustes
@@ -214,8 +208,8 @@ export default function HomePage() {
             </div>
           ) : recentCharges.length === 0 ? (
             <div className="flex flex-col items-center py-5 text-center">
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#EEF2FF] text-[#4F46E5]">
-                <QrCode className="h-5 w-5" />
+              <div className="icon-3d-well mb-3 flex h-12 w-12 items-center justify-center rounded-2xl">
+                <Icon3D name="qr" size={28} />
               </div>
               <p className="text-sm font-bold text-[#0F172A]">
                 Aún no tienes cobros registrados hoy
@@ -286,7 +280,7 @@ export default function HomePage() {
       </section>
 
       <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#94A3B8]">
-        <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
+        <Icon3D name="shield" size={16} />
         <span>Confirmación por voz y pantalla verde antifraude</span>
       </div>
     </div>

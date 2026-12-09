@@ -2,20 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  CircleDollarSign,
-  Home,
-  Menu,
-  QrCode,
-  Volume2,
-} from "lucide-react";
+import { Icon3D, type Icon3DName } from "@/components/mobile/Icon3D";
 
-const TABS = [
-  { href: "/", label: "Inicio", icon: Home, center: false },
-  { href: "/dueno", label: "Actividad", icon: CircleDollarSign, center: false },
-  { href: "/caja", label: "Cobrar", icon: QrCode, center: true },
-  { href: "/hardware", label: "Soundbox", icon: Volume2, center: false },
-  { href: "/configuracion", label: "Más", icon: Menu, center: false },
+const TABS: {
+  href: string;
+  label: string;
+  icon: Icon3DName;
+  center: boolean;
+}[] = [
+  { href: "/", label: "Inicio", icon: "home", center: false },
+  { href: "/dueno", label: "Actividad", icon: "activity", center: false },
+  { href: "/caja", label: "Cobrar", icon: "qr", center: true },
+  { href: "/hardware", label: "Soundbox", icon: "soundbox", center: false },
+  { href: "/configuracion", label: "Más", icon: "settings", center: false },
 ];
 
 export function BottomNav() {
@@ -32,7 +31,6 @@ export function BottomNav() {
     >
       <div className="pointer-events-auto flex items-center justify-between gap-1 rounded-[28px] border border-[#EAECF0] bg-white/95 px-2 py-1.5 shadow-[0_12px_32px_rgba(15,23,42,0.10)] backdrop-blur-md">
         {TABS.map((tab) => {
-          const Icon = tab.icon;
           const active =
             tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
 
@@ -44,13 +42,14 @@ export function BottomNav() {
                 className="flex flex-1 flex-col items-center justify-center gap-0.5 py-0.5 transition active:scale-95"
               >
                 <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-full text-white shadow-md transition ${
+                  className={`relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#6366F1] via-[#4F46E5] to-[#312E81] shadow-md transition ${
                     active
-                      ? "bg-[#3730A3] shadow-indigo-900/30 ring-2 ring-[#C7D2FE]"
-                      : "bg-brand-cta shadow-indigo-700/25"
+                      ? "shadow-indigo-900/35 ring-2 ring-[#C7D2FE]"
+                      : "shadow-indigo-700/25"
                   }`}
                 >
-                  <Icon className="h-5 w-5 stroke-[2.3]" />
+                  <Icon3D name="qr" size={24} className="relative z-0" />
+                  <span className="iphone-glass-cap pointer-events-none absolute inset-0 z-10 rounded-full" />
                 </span>
                 <span
                   className={`text-[10px] font-extrabold ${
@@ -67,17 +66,19 @@ export function BottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-1.5 text-[10px] font-bold transition active:scale-95 ${
+              className={`flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-1.5 text-[10px] font-bold transition active:scale-95 ${
                 active
                   ? "bg-[#F2F4F7] text-[#4F46E5]"
                   : "text-[#64748B] hover:text-[#0F172A]"
               }`}
             >
-              <Icon
-                className={`h-[19px] w-[19px] ${
-                  active ? "stroke-[2.4]" : "stroke-[1.9]"
+              <span
+                className={`transition-all ${
+                  active ? "scale-105 opacity-100" : "opacity-80"
                 }`}
-              />
+              >
+                <Icon3D name={tab.icon} size={22} />
+              </span>
               <span>{tab.label}</span>
             </Link>
           );

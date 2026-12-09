@@ -2,11 +2,22 @@
   <defs>
     <linearGradient id="sb-bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#6366F1"/>
-      <stop offset="100%" stop-color="#3730A3"/>
+      <stop offset="52%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
     </linearGradient>
     <linearGradient id="sb-wave" x1="270" y1="150" x2="400" y2="360" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>
       <stop offset="100%" stop-color="#C7D2FE"/>
+    </linearGradient>
+    <linearGradient id="sb-glass-top" x1="256" y1="0" x2="256" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sb-glass-rim" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.35"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="116" fill="url(#sb-bg)"/>
@@ -23,4 +34,7 @@
   <path d="M324 206C346 232 346 280 324 306" stroke="url(#sb-wave)" stroke-width="22" stroke-linecap="round"/>
   <path d="M366 168C404 214 404 298 366 344" stroke="url(#sb-wave)" stroke-width="22" stroke-linecap="round"/>
   <circle cx="404" cy="134" r="18" fill="#10B981"/>
+  <!-- Capa cristal líquido estilo iPhone -->
+  <path d="M0 116C0 51.935 51.935 0 116 0H396C460.065 0 512 51.935 512 116V208C420 248 160 256 0 212V116Z" fill="url(#sb-glass-top)"/>
+  <rect x="6" y="6" width="500" height="500" rx="110" stroke="url(#sb-glass-rim)" stroke-width="8"/>
 </svg>
