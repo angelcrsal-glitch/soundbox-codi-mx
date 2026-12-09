@@ -34,6 +34,7 @@
 
 #ifndef WOKWI_SIMULATION
 #include <LittleFS.h>
+#include <HTTPClient.h>
 #include "Audio.h"
 #endif
 
@@ -57,6 +58,9 @@ PubSubClient mqttClient(wifiClient);
 Audio audio;
 String pendingAudioUrl = "";
 bool playPendingTtsAfterChime = false;
+bool fetchAndPlayTtsNow = false;
+bool replayCachedTtsAfterChime = false;
+bool playCachedTtsNow = false;
 #endif
 
 String topicPaid = String(MQTT_TOPIC_PREFIX) + "/paid";
@@ -120,12 +124,15 @@ void triggerPaymentConfirmation(
   playBuzzerChime();
 #else
   // En ESP32 físico: respaldo sonoro instantáneo (<200ms) + voz española I2S (MAX98357A)
+  fetchAndPlayTtsNow = false;
+  playCachedTtsNow = false;
   if (LittleFS.exists("/chime.wav")) {
     pendingAudioUrl = audioUrl;
-    playPendingTtsAfterChime = audioUrl.length() > 0;
+    playPendingTtsAfterChime = audioUrl.length() > 0 || replayCachedTtsAfterChime;
     audio.connecttoFS(LittleFS, "/chime.wav");
   } else if (audioUrl.length() > 0) {
-    audio.connecttohost(audioUrl.c_str());
+    pendingAudioUrl = audioUrl;
+    fetchAndPlayTtsNow = true;
   } else {
     playBuzzerChime();
   }
@@ -160,6 +167,9 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length) {
   lastSpokenText = spokenText;
   lastAudioUrl = audioUrl;
   lastSellerName = sellerName;
+#ifndef WOKWI_SIMULATION
+  replayCachedTtsAfterChime = false;
+#endif
 
   triggerPaymentConfirmation(amount, spokenText, audioUrl, sellerName);
 }
@@ -219,15 +229,68 @@ bool reconnectMqtt() {
 }
 
 #ifndef WOKWI_SIMULATION
-// Callback de ESP32-audioI2S al terminar el chime local -> dispara la voz TTS
+void audio_info(const char *info) {
+  Serial.print("[Audio] ");
+  Serial.println(info);
+}
+
+void audio_eof_stream(const char *info) {
+  Serial.print("[Audio Voz EOF] ");
+  Serial.println(info);
+}
+
+// Descarga el MP3 TTS a LittleFS en un scope aislado para liberar TLS (~43KB) antes de decodificar MP3
+bool downloadAndPlayTts(const String &url) {
+  if (url.length() == 0) return false;
+  Serial.println("[Audio Voz] Descargando TTS a memoria: " + url);
+  bool ok = false;
+
+  {
+    WiFiClientSecure httpsClient;
+    httpsClient.setInsecure();
+    HTTPClient http;
+    http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+    http.setTimeout(8000);
+    const char *headerKeys[] = { "Content-Type" };
+    http.collectHeaders(headerKeys, 1);
+
+    if (http.begin(httpsClient, url)) {
+      int code = http.GET();
+      String ctype = http.header("Content-Type");
+      Serial.printf("[Audio Voz] HTTP=%d Content-Type=%s\n", code, ctype.c_str());
+      if (code == HTTP_CODE_OK && ctype.indexOf("audio") >= 0) {
+        File f = LittleFS.open("/tts.mp3", FILE_WRITE);
+        if (f) {
+          int written = http.writeToStream(&f);
+          f.close();
+          Serial.printf("[Audio Voz] Guardados %d bytes en /tts.mp3\n", written);
+          ok = written > 512;
+        }
+      }
+      http.end();
+    }
+  } // <-- Aquí se destruye httpsClient y libera ~43 KB RAM antes de abrir MP3Decoder
+
+  if (ok && LittleFS.exists("/tts.mp3")) {
+    Serial.printf("[Audio Voz] Reproduciendo /tts.mp3 (heap libre=%u)\n", ESP.getFreeHeap());
+    return audio.connecttoFS(LittleFS, "/tts.mp3");
+  }
+  Serial.println("[Audio Voz] No se pudo reproducir TTS remoto.");
+  return false;
+}
+
+// Callback de ESP32-audioI2S al terminar archivo local -> dispara la voz TTS en loop()
 void audio_eof_mp3(const char *info) {
   Serial.print("[Audio EOF] ");
   Serial.println(info);
-  if (playPendingTtsAfterChime && pendingAudioUrl.length() > 0) {
+  if (playPendingTtsAfterChime) {
     playPendingTtsAfterChime = false;
-    String nextUrl = pendingAudioUrl;
-    pendingAudioUrl = "";
-    audio.connecttohost(nextUrl.c_str());
+    if (replayCachedTtsAfterChime && LittleFS.exists("/tts.mp3")) {
+      replayCachedTtsAfterChime = false;
+      playCachedTtsNow = true;
+    } else if (pendingAudioUrl.length() > 0) {
+      fetchAndPlayTtsNow = true;
+    }
   }
 }
 #endif
@@ -267,6 +330,16 @@ void setup() {
 void loop() {
 #ifndef WOKWI_SIMULATION
   audio.loop();
+  if (playCachedTtsNow) {
+    playCachedTtsNow = false;
+    audio.connecttoFS(LittleFS, "/tts.mp3");
+  }
+  if (fetchAndPlayTtsNow) {
+    fetchAndPlayTtsNow = false;
+    String nextUrl = pendingAudioUrl;
+    pendingAudioUrl = "";
+    downloadAndPlayTts(nextUrl);
+  }
 #endif
 
   if (ledOffAt > 0 && millis() > ledOffAt) {
@@ -280,6 +353,9 @@ void loop() {
     lastButtonPress = millis();
     if (lastSpokenText.length() > 0) {
       Serial.println("[Botón GPIO 19] Repitiendo último cobro...");
+#ifndef WOKWI_SIMULATION
+      replayCachedTtsAfterChime = LittleFS.exists("/tts.mp3");
+#endif
       triggerPaymentConfirmation(lastAmount, lastSpokenText, lastAudioUrl, lastSellerName);
     } else {
       Serial.println("[Botón GPIO 19] Aún no hay cobros registrados en este turno.");
