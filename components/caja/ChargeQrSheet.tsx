@@ -30,6 +30,7 @@ export function ChargeQrSheet({
   const [charge, setCharge] = useState<Charge>(initialCharge);
   const [qrSvg, setQrSvg] = useState<string>("");
   const [simulating, setSimulating] = useState(false);
+  const [reconciling, setReconciling] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(900);
   const [announcedLocally, setAnnouncedLocally] = useState(false);
 
@@ -108,8 +109,26 @@ export function ChargeQrSheet({
       };
     }
 
+    let pollTick = 0;
     const pollId = setInterval(async () => {
+      pollTick += 1;
       try {
+        if (charge.mode === "live" && pollTick % 2 === 0) {
+          const recRes = await fetch("/api/v1/reconcile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ charge_id: charge.charge_id }),
+          });
+          if (recRes.ok) {
+            const recData = (await recRes.json()) as { reconciled?: Charge[] };
+            const next = recData.reconciled?.[0];
+            if (next && next.status !== charge.status) {
+              handleStatusTransition(next);
+              return;
+            }
+          }
+        }
+
         const res = await fetch(
           `/api/v1/charges/create?charge_id=${encodeURIComponent(
             charge.charge_id
@@ -130,6 +149,26 @@ export function ChargeQrSheet({
       channelCleanup?.();
     };
   }, [charge, handleStatusTransition]);
+
+  const verifyBankPaymentNow = async () => {
+    setReconciling(true);
+    try {
+      const res = await fetch("/api/v1/reconcile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ charge_id: charge.charge_id }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { reconciled?: Charge[] };
+        const next = data.reconciled?.[0];
+        if (next && next.status !== charge.status) {
+          handleStatusTransition(next);
+        }
+      }
+    } finally {
+      setReconciling(false);
+    }
+  };
 
   const simulatePayment = async (
     action: "simulate_paid" | "simulate_expired"
@@ -349,8 +388,18 @@ export function ChargeQrSheet({
         </a>
 
         {charge.mode === "live" ? (
-          <div className="rounded-2xl border border-[#C4B5FD] bg-[#F3EEFF] px-4 py-3 text-center text-xs font-extrabold text-[#4C1D95]">
-            Código CoDi oficial activo • El pago cae directo a tu cuenta sin comisiones
+          <div className="space-y-2 rounded-2xl border border-[#C4B5FD] bg-[#F3EEFF] p-3 text-center">
+            <p className="text-xs font-extrabold text-[#4C1D95]">
+              Código CoDi oficial activo • El pago cae directo a tu cuenta sin comisiones
+            </p>
+            <button
+              type="button"
+              disabled={reconciling}
+              onClick={verifyBankPaymentNow}
+              className="min-h-[42px] w-full rounded-xl border border-[#C4B5FD] bg-white px-3 py-2 text-xs font-black text-[#4C1D95] active:scale-[0.98]"
+            >
+              {reconciling ? "Consultando a Banxico / Pey..." : "¿Ya pagó? Verificar en banco ahora"}
+            </button>
           </div>
         ) : (
           <div className="rounded-2xl border border-[#DDD0FA] bg-white p-3">

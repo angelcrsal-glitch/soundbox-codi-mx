@@ -250,7 +250,9 @@ export async function fetchPeyChargeStatus(
 
     const items = data.items || [];
     const paidTxn = items.find(
-      (item) => String(item.status ?? "").toUpperCase() === "PAID"
+      (item) =>
+        String(item.status ?? "").toUpperCase() === "PAID" ||
+        (!item.status && typeof item.datePaid === "number" && item.datePaid > 0)
     );
 
     if (paidTxn) {
