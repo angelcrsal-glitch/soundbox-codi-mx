@@ -22,7 +22,6 @@ export function SoundboxPairingWizard({
   const [checkingWifi, setCheckingWifi] = useState(false);
   const [isServiceOnline, setIsServiceOnline] = useState(serviceReady);
   const [deviceName, setDeviceName] = useState("Mostrador");
-  const [deviceCode, setDeviceCode] = useState("puesto01");
 
   useEffect(() => {
     if (step !== "search") return;
@@ -61,12 +60,7 @@ export function SoundboxPairingWizard({
 
   const handleFinish = () => {
     const cleanName = deviceName.trim() || "Mostrador";
-    const cleanId =
-      deviceCode
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9_-]/g, "") || "puesto01";
-    onComplete({ id: cleanId, name: cleanName });
+    onComplete({ id: "puesto01", name: cleanName });
     setStep("done");
   };
 
@@ -246,19 +240,6 @@ export function SoundboxPairingWizard({
               className="mt-1 w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
             />
           </label>
-
-          <details className="rounded-xl bg-[#F8FAFC] px-3 py-2 text-xs text-[#64748B]">
-            <summary className="cursor-pointer font-semibold">
-              ¿Tienes más de una Soundbox? Ingresar código
-            </summary>
-            <input
-              type="text"
-              value={deviceCode}
-              onChange={(e) => setDeviceCode(e.target.value)}
-              placeholder="puesto01"
-              className="mt-2 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
-            />
-          </details>
 
           <button
             type="button"
