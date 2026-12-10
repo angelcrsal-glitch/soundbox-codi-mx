@@ -38,6 +38,8 @@ export default function HomePage() {
   const summary = data?.summary;
   const recentCharges = (summary?.charges ?? []).slice(0, 4);
   const speakerReady = Boolean(data?.hardware.mqtt_configured);
+  const soundboxConnected =
+    hydrated && speakerReady && config.devices.length > 0;
   const businessDisplayName = hydrated
     ? getDisplayBusinessName(config)
     : "Mi Negocio";
@@ -79,7 +81,7 @@ export default function HomePage() {
             }`}
           />
           <Icon3D name="soundbox" size={20} />
-          <span>Conectar</span>
+          <span>{soundboxConnected ? "Conectado" : "Conectar"}</span>
         </Link>
       </header>
 

@@ -57,6 +57,8 @@ export default function BocinaPage() {
     });
   };
 
+  const isConnected = loaded && serviceReady && config.devices.length > 0;
+
   return (
     <div className="flex flex-col gap-4 px-4 pt-6 pb-8">
       {/* Cabecera compacta */}
@@ -148,14 +150,25 @@ export default function BocinaPage() {
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={() => setShowWizard(true)}
-          className="bg-brand-cta mt-4 flex w-full items-center justify-between rounded-full px-4 py-3.5 text-xs font-extrabold text-white shadow-sm shadow-indigo-600/15 transition active:scale-[0.98]"
-        >
-          <span>Conectar Soundbox</span>
-          <ChevronRight className="h-4 w-4" />
-        </button>
+        {isConnected ? (
+          <button
+            type="button"
+            onClick={loadStatus}
+            className="bg-brand-cta mt-4 flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-xs font-extrabold text-white shadow-sm shadow-indigo-600/15 transition active:scale-[0.98]"
+          >
+            <CheckCircle2 className="h-4 w-4" />
+            <span>Conectado</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowWizard(true)}
+            className="bg-brand-cta mt-4 flex w-full items-center justify-between rounded-full px-4 py-3.5 text-xs font-extrabold text-white shadow-sm shadow-indigo-600/15 transition active:scale-[0.98]"
+          >
+            <span>Conectar Soundbox</span>
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        )}
       </section>
 
       {/* Respaldo en celular compacto */}
