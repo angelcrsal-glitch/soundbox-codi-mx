@@ -16,6 +16,7 @@ import {
   useMerchantConfig,
 } from "@/lib/merchant-config";
 import { formatMxn } from "@/lib/spanish-amount";
+import { buildReceiptWhatsAppUrl } from "@/lib/whatsapp-share";
 import type { ChargeStatus, ShiftSummary } from "@/lib/types";
 
 function friendlyStatus(status: ChargeStatus): {
@@ -236,11 +237,28 @@ export default function PanelDuenoPage() {
                     <p className="text-sm font-black text-[#0F172A]">
                       {formatMxn(ch.amount)}
                     </p>
-                    <span
-                      className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${badge.badgeClass}`}
-                    >
-                      {badge.label}
-                    </span>
+                    <div className="mt-0.5 flex items-center justify-end gap-1.5">
+                      <span
+                        className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${badge.badgeClass}`}
+                      >
+                        {badge.label}
+                      </span>
+                      {ch.status === "PAID" && (
+                        <a
+                          href={buildReceiptWhatsAppUrl(
+                            ch,
+                            businessDisplayName
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Reenviar comprobante de ${formatMxn(ch.amount)} por WhatsApp`}
+                          className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-bold text-[#4F46E5] transition active:scale-95"
+                        >
+                          <MessageCircle className="h-3 w-3" />
+                          <span>Comprobante</span>
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
               );

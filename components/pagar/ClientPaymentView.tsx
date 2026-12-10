@@ -13,6 +13,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { amountToSpanishWords, formatMxn } from "@/lib/spanish-amount";
+import { buildReceiptWhatsAppUrl } from "@/lib/whatsapp-share";
 import type { Charge } from "@/lib/types";
 
 const PHONE_STORAGE_KEY = "soundbox_codi_client_phone";
@@ -211,11 +212,7 @@ export function ClientPaymentView({
         </div>
 
         <a
-          href={`https://wa.me/?text=${encodeURIComponent(
-            `Comprobante de pago por ${formatMxn(
-              charge.amount
-            )} en Comercio CoDi® (${charge.charge_id}).`
-          )}`}
+          href={buildReceiptWhatsAppUrl(charge, "Comercio CoDi®")}
           target="_blank"
           rel="noopener noreferrer"
           className="tap-target flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-base font-black text-[#047857] shadow-lg"

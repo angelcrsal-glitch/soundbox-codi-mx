@@ -12,8 +12,16 @@ import {
   X,
 } from "lucide-react";
 import { announcePaymentOnPhone } from "@/lib/browser-soundbox";
+import {
+  getDisplayBusinessName,
+  useMerchantConfig,
+} from "@/lib/merchant-config";
 import { amountToSpanishWords, formatMxn } from "@/lib/spanish-amount";
 import { getBrowserSupabase } from "@/lib/supabase";
+import {
+  buildPaymentLinkWhatsAppUrl,
+  buildReceiptWhatsAppUrl,
+} from "@/lib/whatsapp-share";
 import type { Charge } from "@/lib/types";
 
 interface ChargeQrSheetProps {
@@ -27,11 +35,16 @@ export function ChargeQrSheet({
   onClose,
   onChargeUpdated,
 }: ChargeQrSheetProps) {
+  const { config, hydrated } = useMerchantConfig();
   const [charge, setCharge] = useState<Charge>(initialCharge);
   const [qrSvg, setQrSvg] = useState<string>("");
   const [reconciling, setReconciling] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(900);
   const [announcedLocally, setAnnouncedLocally] = useState(false);
+
+  const businessDisplayName = hydrated
+    ? getDisplayBusinessName(config)
+    : "Soundbox CoDi®";
 
   const handleStatusTransition = useCallback(
     (next: Charge) => {
@@ -169,11 +182,14 @@ export function ChargeQrSheet({
     }
   };
 
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Hola, aquí tienes tu enlace para pagar ${formatMxn(
-      charge.amount
-    )} (${charge.concept}) sin comisiones: ${charge.payment_url}`
-  )}`;
+  const paymentWhatsappUrl = buildPaymentLinkWhatsAppUrl(
+    charge,
+    businessDisplayName
+  );
+  const receiptWhatsappUrl = buildReceiptWhatsAppUrl(
+    charge,
+    businessDisplayName
+  );
 
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const ss = String(secondsLeft % 60).padStart(2, "0");
@@ -222,7 +238,7 @@ export function ChargeQrSheet({
 
         <div className="space-y-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <a
-            href={whatsappUrl}
+            href={receiptWhatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="tap-target flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-950/35 px-5 py-4 text-base font-extrabold text-white"
@@ -359,7 +375,7 @@ export function ChargeQrSheet({
 
       <div className="space-y-2.5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <a
-          href={whatsappUrl}
+          href={paymentWhatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="bg-purple-cta tap-target flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-base font-black text-white shadow-md active:scale-[0.98]"
