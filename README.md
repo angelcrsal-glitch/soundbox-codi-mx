@@ -9,6 +9,7 @@
 ## Enlaces del Proyecto
 
 * **App en Producción (PWA):** https://soundbox-codi-mx.vercel.app
+* **Demo en Vivo (Videos e Imágenes):** https://drive.google.com/drive/folders/13AiyagbPHa0PsoueQWd0GCpVqYuypR2e
 * **Modelo de Negocio (PDF, 10 láminas):** [`docs/Soundbox_CoDi_Modelo_de_Negocio.pdf`](docs/Soundbox_CoDi_Modelo_de_Negocio.pdf)
 * **Diseño de Placa Hardware (Mk.1):** [`docs/DISENO_PLACA_MK1.md`](docs/DISENO_PLACA_MK1.md)
 
