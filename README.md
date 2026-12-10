@@ -1,3 +1,5 @@
+![Soundbox CoDi® Mk.1](docs/soundbox-codi-mk1-cover.png)
+
 # Soundbox CoDi® — Cobros con 0% comisión y confirmación por voz
 
 > **Elevator Pitch:** En México los comercios pequeños pierden más del 4% de cada venta en comisiones de terminales tradicionales o sufren fraudes todos los días con capturas falsas de transferencias. **Soundbox CoDi®** adapta para México el modelo masivo de PhonePe/Paytm (India) y WeChat (China): una terminal Web App conectada a la API oficial de **Pey** y **CoDi® de Banxico**, acoplada a una bocina física IoT (**ESP32**) que confirma cada pago liquidado en voz alta al instante, con **0% de comisión** y sin revisar el celular. El hardware se autofinancia desde el Día 1 con `$249 MXN` de activación más `$99 MXN/mes`, ofreciendo al comercio un retorno de **6.1×** en ahorro y generando historial transaccional verificado por Banxico para originar microcréditos PyME.
