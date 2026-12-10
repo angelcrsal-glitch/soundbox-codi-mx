@@ -1,25 +1,24 @@
 /*
  * ============================================================================
  * Soundbox CoDi MX — Firmware Definitivo (Estilo Paytm/PhonePe India & Alipay China)
- * Portal Cautivo Soundbox-Setup (estilo Alexa) + Memoria NVS + Voz I2S + MQTT TLS
+ * 100% Voz Real (Sin OLED, Sin LEDs, 0 resistencias externas)
+ * Portal Cautivo Soundbox-Setup + Triple Encendido + NVS + Voz I2S + MQTT TLS
  *
- * MAPA COMPLETO DE PINES Y RESISTENCIAS:
+ * MAPA FINAL DE HARDWARE (5 cables directos, 0 resistencias externas):
  *
- * A) MÓDULO DE VOZ REAL MAX98357A (5 cables directos, 0 resistencias externas):
- *    • ESP32 VIN (5V)  ---> MAX98357A VIN   (Rojo: corriente 5V del USB)
+ * A) MÓDULO DE VOZ REAL MAX98357A + BOCINA 8 Ω 1.5 W:
+ *    • ESP32 VIN (5V)  ---> MAX98357A VIN   (Rojo: alimentación 5V del USB)
  *    • ESP32 GND       ---> MAX98357A GND   (Negro: tierra común)
  *    • ESP32 GPIO 25   ---> MAX98357A LRC   (Amarillo: reloj canal izq/der)
  *    • ESP32 GPIO 26   ---> MAX98357A BCLK  (Azul: reloj de bits I2S)
  *    • ESP32 GPIO 27   ---> MAX98357A DIN   (Verde: datos digitales de voz)
  *
- * B) INDICADOR LUMINOSO "¡SÍ PAGÓ!" / ESTADO WIFI:
- *    • ESP32 GPIO 2    ---> LED integrado en placa (parpadea rápido en modo Soundbox-Setup)
- *    • ESP32 GPIO 4    ---> Resistencia 220 Ω ---> Pata larga (+) LED Verde
- *                           Pata corta (-) LED Verde ---> ESP32 GND
+ * B) CONEXIÓN WIFI SIN ABRIR LA CARCASA:
+ *    • Cambio de lugar: si tras ~12 s no encuentra el Wi-Fi guardado, abre "Soundbox-Setup".
+ *    • Triple encendido rápido: desconectar y conectar el USB 3 veces -> abre "Soundbox-Setup".
  *
- * C) BOTONES FÍSICOS:
- *    • ESP32 GPIO 19   ---> Botón táctil a GND ("Repetir último cobro", INPUT_PULLUP)
- *    • ESP32 GPIO 0    ---> Botón BOOT integrado (mantener 3 s para abrir Soundbox-Setup)
+ * C) BOTÓN OPCIONAL "REPETIR ÚLTIMO COBRO":
+ *    • ESP32 GPIO 19   ---> Botón táctil a GND (usa INPUT_PULLUP interno, 0 resistencias)
  *
  * D) RESPALDO SOLO PARA SIMULADOR WOKWI:
  *    • ESP32 GPIO 18   ---> Piezo Buzzer (+) y (-) a GND
@@ -44,17 +43,15 @@
 
 #include "secrets.h"
 
-// Pines I2S hacia MAX98357A (Voz real 3W en hardware físico)
+// Pines I2S hacia MAX98357A (Voz real 8 Ohm 1.5W en hardware físico)
 #define I2S_LRC        25
 #define I2S_BCLK       26
 #define I2S_DOUT       27
 
-// Pines de indicadores y botones físicos
-#define LED_ONBOARD     2
-#define LED_EXTERNAL    4   // Protegido con resistencia externa de 220 Ohm
+// Pines de respaldo / control interno
 #define BUZZER_PIN     18   // Timbre piezoeléctrico en simulador Wokwi
-#define BTN_REPLAY     19   // Botón "Repetir último cobro" (INPUT_PULLUP interno)
-#define BTN_WIFI_RESET  0   // Botón BOOT integrado (mantener 3 s -> Portal WiFi)
+#define BTN_REPLAY     19   // Botón opcional "Repetir último cobro" (INPUT_PULLUP interno)
+#define BTN_WIFI_RESET  0   // Botón BOOT integrado (alternativa al triple encendido)
 
 WiFiClientSecure wifiClient;
 PubSubClient mqttClient(wifiClient);
@@ -74,8 +71,6 @@ bool quickBootTriggered = false;
 bool quickBootCleared = false;
 bool remoteSetupRequested = false;
 unsigned long setupPortalStartedAt = 0;
-unsigned long lastBlinkAt = 0;
-bool blinkState = false;
 String scannedNetworkOptions = "";
 
 String pendingAudioUrl = "";
@@ -84,6 +79,10 @@ bool fetchAndPlayTtsNow = false;
 bool replayCachedTtsAfterChime = false;
 bool playCachedTtsNow = false;
 bool playingTtsSpeech = false;
+
+bool announcedConnectedOnce = false;
+bool playConnectedAfterChime = false;
+bool playConnectedNow = false;
 
 unsigned long bootHoldStart = 0;
 #endif
@@ -97,7 +96,7 @@ const int DEDUP_SIZE = 16;
 String recentCharges[DEDUP_SIZE];
 int dedupIndex = 0;
 
-// Memoria del último cobro para el botón superior "Repetir" (GPIO 19)
+// Memoria del último cobro para el botón opcional "Repetir" (GPIO 19)
 double lastAmount = 0.0;
 String lastSpokenText = "";
 String lastAudioUrl = "";
@@ -105,7 +104,6 @@ String lastSellerName = "";
 unsigned long lastButtonPress = 0;
 
 unsigned long lastReconnectAttempt = 0;
-unsigned long ledOffAt = 0;
 
 bool alreadyAnnounced(const String &chargeId) {
   for (int i = 0; i < DEDUP_SIZE; i++) {
@@ -129,6 +127,25 @@ void playBuzzerChime() {
   noTone(BUZZER_PIN);
 }
 
+#ifndef WOKWI_SIMULATION
+void triggerConnectedChime() {
+  Serial.println("[Soundbox] ¡Conectada al servidor IoT! Reproduciendo aviso...");
+  playConnectedAfterChime = false;
+  playConnectedNow = false;
+  playingTtsSpeech = false;
+
+  if (LittleFS.exists("/chime.wav")) {
+    if (LittleFS.exists("/connected.mp3")) {
+      playConnectedAfterChime = true;
+    }
+    audio.connecttoFS(LittleFS, "/chime.wav");
+  } else if (LittleFS.exists("/connected.mp3")) {
+    playingTtsSpeech = true;
+    audio.connecttoFS(LittleFS, "/connected.mp3");
+  }
+}
+#endif
+
 void triggerPaymentConfirmation(
     double amount,
     const String &spokenText,
@@ -139,13 +156,11 @@ void triggerPaymentConfirmation(
   Serial.println("[Soundbox] Voz: " + spokenText);
   Serial.println("================================================");
 
-  digitalWrite(LED_ONBOARD, HIGH);
-  digitalWrite(LED_EXTERNAL, HIGH);
-  ledOffAt = millis() + 4000;
-
 #ifdef WOKWI_SIMULATION
   playBuzzerChime();
 #else
+  playConnectedAfterChime = false;
+  playConnectedNow = false;
   fetchAndPlayTtsNow = false;
   playCachedTtsNow = false;
   playingTtsSpeech = false;
@@ -225,20 +240,6 @@ String htmlEscape(const String &raw) {
   return out;
 }
 
-String normalizeTopicPrefix(String input) {
-  input.trim();
-  if (input.length() == 0) {
-    return String(MQTT_TOPIC_PREFIX);
-  }
-  while (input.endsWith("/")) {
-    input.remove(input.length() - 1);
-  }
-  if (input.indexOf('/') < 0) {
-    return String("soundbox/") + input;
-  }
-  return input;
-}
-
 void updateMqttTopics(const String &prefix) {
   topicPaid = prefix + "/paid";
   topicStatus = prefix + "/status";
@@ -293,7 +294,6 @@ void scanNearbyNetworks() {
     String netSsid = WiFi.SSID(i);
     if (netSsid.length() == 0) continue;
 
-    // Evitar duplicados exactos en la lista
     String escaped = htmlEscape(netSsid);
     if (scannedNetworkOptions.indexOf("value=\"" + escaped + "\"") >= 0) continue;
 
@@ -413,7 +413,7 @@ void startSetupPortal() {
 
   IPAddress apIP(192, 168, 4, 1);
   WiFi.softAPConfig(apIP, apIP, IPAddress(255, 255, 255, 0));
-  WiFi.softAP("Soundbox-Setup"); // Red abierta estilo Alexa para configurar desde celular
+  WiFi.softAP("Soundbox-Setup");
 
   dnsServer = new DNSServer();
   dnsServer->setErrorReplyCode(DNSReplyCode::NoError);
@@ -423,7 +423,6 @@ void startSetupPortal() {
   portalServer->on("/", HTTP_GET, handlePortalRoot);
   portalServer->on("/rescan", HTTP_GET, handlePortalRescan);
   portalServer->on("/save", HTTP_POST, handlePortalSave);
-  // Rutas estándar de detección de portal cautivo (Android, iOS, Windows)
   portalServer->on("/generate_204", HTTP_GET, handlePortalRoot);
   portalServer->on("/gen_204", HTTP_GET, handlePortalRoot);
   portalServer->on("/hotspot-detect.html", HTTP_GET, handlePortalRoot);
@@ -467,7 +466,7 @@ void connectWiFi() {
   if (WiFi.status() == WL_CONNECTED) return;
   WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
-  WiFi.setSleep(false); // Crítico para Hotspot de iPhone
+  WiFi.setSleep(false);
 
 #ifdef WOKWI_SIMULATION
   Serial.print("[WiFi Simulador] Conectando a Wokwi-GUEST");
@@ -489,15 +488,13 @@ void connectWiFi() {
     return;
   }
 
-  // 1) Intentar primero con la red guardada en memoria NVS
   if (savedSsid.length() > 0) {
-    if (tryConnectCredentials(savedSsid, savedPass, 34)) { // ~12 s
+    if (tryConnectCredentials(savedSsid, savedPass, 34)) {
       Serial.print("[WiFi] Conectado desde NVS! IP: ");
       Serial.println(WiFi.localIP());
       return;
     }
   } else if (String(WIFI_SSID).length() > 0) {
-    // 2) Primer arranque sin NVS: intentar con secrets.h brevemente (~8 s)
     if (tryConnectCredentials(String(WIFI_SSID), String(WIFI_PASSWORD), 24)) {
       Serial.print("[WiFi] Conectado con secrets.h! IP: ");
       Serial.println(WiFi.localIP());
@@ -505,7 +502,6 @@ void connectWiFi() {
     }
   }
 
-  // 3) Si no pudo conectarse (cambio de domicilio / primera vez), levantar Soundbox-Setup
   Serial.println("[WiFi] No se pudo enlazar a la red anterior. Iniciando Soundbox-Setup...");
   startSetupPortal();
 #endif
@@ -526,6 +522,13 @@ bool reconnectMqtt() {
     mqttClient.publish(topicStatus.c_str(), "{\"online\":true}", true);
     mqttClient.subscribe(topicPaid.c_str(), 1);
     mqttClient.subscribe(topicControl.c_str(), 1);
+
+#ifndef WOKWI_SIMULATION
+    if (!announcedConnectedOnce) {
+      announcedConnectedOnce = true;
+      triggerConnectedChime();
+    }
+#endif
     return true;
   }
   Serial.print("[MQTT] Fallo conexion rc=");
@@ -607,6 +610,11 @@ bool downloadAndPlayTts(const String &url) {
 void audio_eof_mp3(const char *info) {
   Serial.print("[Audio EOF] ");
   Serial.println(info);
+  if (playConnectedAfterChime) {
+    playConnectedAfterChime = false;
+    playConnectedNow = true;
+    return;
+  }
   if (playPendingTtsAfterChime) {
     playPendingTtsAfterChime = false;
     if (replayCachedTtsAfterChime && LittleFS.exists("/tts.mp3")) {
@@ -622,14 +630,9 @@ void audio_eof_mp3(const char *info) {
 void setup() {
   Serial.begin(115200);
   delay(200);
-  pinMode(LED_ONBOARD, OUTPUT);
-  pinMode(LED_EXTERNAL, OUTPUT);
   pinMode(BUZZER_PIN, OUTPUT);
   pinMode(BTN_REPLAY, INPUT_PULLUP);
   pinMode(BTN_WIFI_RESET, INPUT_PULLUP);
-
-  digitalWrite(LED_ONBOARD, LOW);
-  digitalWrite(LED_EXTERNAL, LOW);
 
   WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
     Serial.printf("\n[WiFi Evento] Desconectado reason=%d\n", info.wifi_sta_disconnected.reason);
@@ -669,18 +672,10 @@ void loop() {
     return;
   }
 
-  // Si está activo el portal cautivo Soundbox-Setup
   if (setupPortalActive) {
     if (dnsServer) dnsServer->processNextRequest();
     if (portalServer) portalServer->handleClient();
 
-    if (millis() - lastBlinkAt > 250) {
-      lastBlinkAt = millis();
-      blinkState = !blinkState;
-      digitalWrite(LED_ONBOARD, blinkState ? HIGH : LOW);
-    }
-
-    // Si pasan 5 min sin configurar y ya había una red guardada, reintentar tras corte de luz
     if (savedSsid.length() > 0 && millis() - setupPortalStartedAt > 300000UL) {
       Serial.println("[Soundbox-Setup] Tiempo agotado; reiniciando para reintentar Wi-Fi...");
       ESP.restart();
@@ -688,7 +683,6 @@ void loop() {
     return;
   }
 
-  // Mantener botón BOOT (GPIO 0) 3 segundos -> abrir portal Soundbox-Setup para cambiar de Wi-Fi
   if (digitalRead(BTN_WIFI_RESET) == LOW) {
     if (bootHoldStart == 0) {
       bootHoldStart = millis();
@@ -703,6 +697,14 @@ void loop() {
   }
 
   audio.loop();
+  if (playConnectedNow) {
+    playConnectedNow = false;
+    if (LittleFS.exists("/connected.mp3")) {
+      Serial.println("[Soundbox] Diciendo: Soundbox conectada");
+      playingTtsSpeech = true;
+      audio.connecttoFS(LittleFS, "/connected.mp3");
+    }
+  }
   if (playCachedTtsNow) {
     playCachedTtsNow = false;
     playingTtsSpeech = true;
@@ -716,13 +718,6 @@ void loop() {
   }
 #endif
 
-  if (ledOffAt > 0 && millis() > ledOffAt) {
-    digitalWrite(LED_ONBOARD, LOW);
-    digitalWrite(LED_EXTERNAL, LOW);
-    ledOffAt = 0;
-  }
-
-  // Botón superior "Repetir último cobro" (GPIO 19 a GND)
   if (digitalRead(BTN_REPLAY) == LOW && millis() - lastButtonPress > 800) {
     lastButtonPress = millis();
     if (lastSpokenText.length() > 0) {

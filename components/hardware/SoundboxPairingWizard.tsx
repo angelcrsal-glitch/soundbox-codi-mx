@@ -85,8 +85,8 @@ export function SoundboxPairingWizard({
             Conecta tu Soundbox
           </h3>
           <p className="mt-2 max-w-[280px] text-sm font-medium leading-relaxed text-[#64748B]">
-            Enchufa tu Soundbox a la corriente y espera unos segundos hasta ver
-            su luz parpadear.
+            Enchufa tu Soundbox a la corriente y espera unos segundos hasta que
+            esté lista para vincular.
           </p>
 
           <div className="mt-6 w-full space-y-2">

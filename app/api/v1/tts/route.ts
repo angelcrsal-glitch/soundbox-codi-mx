@@ -3,12 +3,16 @@ import { buildSoundboxPhrase } from "@/lib/spanish-amount";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
+  const customText = searchParams.get("text")?.trim().slice(0, 80);
   const rawAmount = Number(searchParams.get("amount") ?? "85");
   const format = searchParams.get("format");
   const safeAmount =
     Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 85;
 
-  const text = buildSoundboxPhrase(safeAmount);
+  const text =
+    customText && customText.length > 0
+      ? customText
+      : buildSoundboxPhrase(safeAmount);
 
   if (format === "json") {
     return NextResponse.json(
