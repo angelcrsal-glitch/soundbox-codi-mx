@@ -78,16 +78,20 @@ Inspirado en las Soundbox comerciales de India y China: **sin pantalla OLED, sin
 
 ## Modelo de Negocio (SaaS + Hardware-as-a-Service)
 
-Unit economics autofinanciados desde la primera unidad (activación **`$249 MXN`** vs. costo de fabricación **`$210 MXN` → `$140 MXN`** en volumen) y suscripción base de **`$99 MXN/mes`**:
+* **Hardware-as-a-Service autofinanciado:** cuota única de activación (`$249 MXN`) que cubre el costo de fabricación desde la primera unidad.
+* **Suscripción SaaS accesible:** renta mensual fija (`$99 MXN/mes`) con retorno estimado de **6.1×** en ahorro frente a comisiones de terminales tradicionales (`4.06%`).
+* **Capa de datos bancables:** historial transaccional 100% verificado por Banxico/Pey para originación de microcréditos PyME con bancos aliados.
 
-| Escala | Comercios Activos | MRR Recurrente | ARR Total Estimado | Ahorro PyME vs. Terminal |
-| :--- | :--- | :--- | :--- | :--- |
-| **Piloto** | `10` | `$1,190 MXN` | `$16,770 MXN` | `$73,080 MXN/año` |
-| **Tracción** | `100` | `$11,900 MXN` | `$167,700 MXN` | `$730,800 MXN/año` |
-| **Crecimiento** | `1,000` | `$119,000 MXN` | `$1,628,000 MXN` | `$7.31M MXN/año` |
-| **Escala Banco / País** | `10,000` | `$1,190,000 MXN` | `$16,280,000 MXN` | `$73.08M MXN/año` |
+Ver el análisis financiero y proyecciones completas (de 10 a 10,000 comercios) en [`docs/Soundbox_CoDi_Modelo_de_Negocio.pdf`](docs/Soundbox_CoDi_Modelo_de_Negocio.pdf).
 
-* **Capa de Datos Financieros:** a 10,000 comercios genera **18M de transacciones verificadas por Banxico al año**, habilitando originación de microcréditos PyME (`$50M+ MXN/año`) con bancos aliados. Ver el análisis completo en [`docs/Soundbox_CoDi_Modelo_de_Negocio.pdf`](docs/Soundbox_CoDi_Modelo_de_Negocio.pdf).
+---
+
+## Roadmap — Próximas Mejoras (Mk.2 y Plataforma)
+
+1. **QR Fijo y Físico en Mostrador:** modo de QR estático reutilizable (`amount: 0`, sin expiración vía API de Pey) impreso directamente al frente de la carcasa para cobrar sin pasos manuales en caja.
+2. **Hardware Mk.2 más eficiente económica y funcionalmente:** transición de módulos de desarrollo a una **PCB integrada a medida**, menor costo unitario en volumen, **batería recargable interna USB-C**, gabinete compacto con soporte frontal para QR y variante **4G / eSIM** para puestos sin Wi-Fi.
+3. **Facturación electrónica automática (CFDI 4.0):** integración con PAC/SAT para emitir y entregar la factura del cliente automáticamente junto con el comprobante por WhatsApp.
+4. **SKUs, catálogo rápido e inventarios:** evolución a punto de venta ligero con registro de productos, descuento automático de stock en tiempo real, alertas de resurtido y métricas por artículo.
 
 ---
 
