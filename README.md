@@ -10,7 +10,7 @@
 
 * **App en Producción (PWA):** https://soundbox-codi-mx.vercel.app
 * **Modelo de Negocio (PDF, 10 láminas):** [`docs/Soundbox_CoDi_Modelo_de_Negocio.pdf`](docs/Soundbox_CoDi_Modelo_de_Negocio.pdf)
-* **Esquemático y Cableado ESP32:** [`firmware/esp32-soundbox/WIRING.md`](firmware/esp32-soundbox/WIRING.md)
+* **Diseño de Placa Hardware (Mk.1):** [`docs/DISENO_PLACA_MK1.md`](docs/DISENO_PLACA_MK1.md)
 
 ---
 
@@ -47,9 +47,11 @@
 
 ---
 
-## Hardware ESP32 (5 cables directos, sin LEDs ni resistencias)
+## Hardware Mk.1 (5 cables directos, sin LEDs ni resistencias)
 
 Inspirado en las Soundbox comerciales de India y China: **sin pantalla OLED, sin LEDs y sin resistencias externas**, priorizando durabilidad y bajo costo en mostrador.
+
+![Diseño de la placa Soundbox CoDi® Mk.1](docs/soundbox-mk1-board.svg)
 
 | Pin en ESP32 DevKit V1 | Pin en MAX98357A | Función |
 | :--- | :--- | :--- |
@@ -60,8 +62,8 @@ Inspirado en las Soundbox comerciales de India y China: **sin pantalla OLED, sin
 | `GPIO 27` (`D27`) | `DIN` (`SD`) | Audio digital I2S |
 | *(Bornera)* | `+` y `-` → Bocina `8 Ω / 1.5 W` | Salida amplificada directa |
 
-* Audios locales almacenados en `LittleFS`: `/chime.wav` (timbre de confirmación) y `/connected.mp3` (**"Soundbox conectada"**), más voz dinámica en español vía `/api/v1/tts`.
-* Detalles completos de conexión, diagrama Wokwi y comandos de `PlatformIO` en [`firmware/esp32-soundbox/WIRING.md`](firmware/esp32-soundbox/WIRING.md).
+* Confirmación por voz automática al enlazar Wi-Fi (**"Soundbox conectada"**) y anuncios dinámicos en español al liquidarse cada pago vía `MQTT TLS (8883)`.
+* Especificación resumida de placa y lista de materiales en [`docs/DISENO_PLACA_MK1.md`](docs/DISENO_PLACA_MK1.md).
 
 ---
 
@@ -123,14 +125,10 @@ soundbox-codi-mx/
 │   ├── offline-queue.ts                # Cola IndexedDB para zonas sin señal
 │   ├── browser-soundbox.ts             # Síntesis de voz en navegador
 │   └── spanish-amount.ts               # Conversión de montos a español y formato MXN
-├── firmware/esp32-soundbox/
-│   ├── esp32_soundbox.ino              # Wi-Fi Portal + NVS + Triple Reset + MQTT TLS + Audio I2S
-│   ├── platformio.ini                  # Configuración PlatformIO (LittleFS + ESP32-audioI2S)
-│   ├── WIRING.md                       # Guía de cableado de 5 cables sin LEDs ni resistencias
-│   ├── diagram.json                    # Esquemático actualizado de placa y bocina 8 Ω
-│   ├── secrets.h.example               # Plantilla de credenciales MQTT/Wi-Fi
-│   └── data/                           # chime.wav y connected.mp3 ("Soundbox conectada")
 ├── docs/
+│   ├── soundbox-codi-mk1-cover.png           # Portada 3D Soundbox CoDi® Mk.1
+│   ├── soundbox-mk1-board.svg                # Diagrama resumido de placa (5 cables)
+│   ├── DISENO_PLACA_MK1.md                   # Especificación y BOM de hardware
 │   ├── Soundbox_CoDi_Modelo_de_Negocio.pdf   # Presentación ejecutiva (10 láminas 16:9)
 │   └── Soundbox_CoDi_Modelo_de_Negocio.html  # Fuente HTML del deck
 ├── supabase/migrations/001_init.sql    # Esquema PostgreSQL + RLS + Realtime

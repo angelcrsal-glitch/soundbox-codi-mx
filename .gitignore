@@ -13,10 +13,8 @@ build/
 .env
 .env*.local
 
-# ESP32 Secrets & Build Artifacts
-firmware/esp32-soundbox/secrets.h
-firmware/esp32-soundbox/.pio/
-firmware/esp32-soundbox/.vscode/
+# ESP32 Firmware (local only — design diagram published in docs/)
+firmware/
 
 # OS & Logs
 .DS_Store
