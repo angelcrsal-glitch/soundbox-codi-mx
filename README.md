@@ -1,8 +1,8 @@
-![Soundbox CoDi® Mk.1](docs/soundbox-codi-mk1-cover.png)
+![Klin Soundbox Mk.1](docs/soundbox-codi-mk1-cover.png)
 
-# Soundbox CoDi® — Cobros con 0% comisión y confirmación por voz
+# Klin Soundbox — Bocina inteligente de cobro por voz · para pagos con CoDi®
 
-> **Elevator Pitch:** En México los comercios pequeños pierden más del 4% de cada venta en comisiones de terminales tradicionales o sufren fraudes todos los días con capturas falsas de transferencias. **Soundbox CoDi®** adapta para México el modelo masivo de PhonePe/Paytm (India) y WeChat (China): una terminal Web App conectada a la API oficial de **Pey** y **CoDi® de Banxico**, acoplada a una bocina física IoT (**ESP32**) que confirma cada pago liquidado en voz alta al instante, con **0% de comisión** y sin revisar el celular. El hardware se autofinancia desde el Día 1 con `$249 MXN` de activación más `$99 MXN/mes`, ofreciendo al comercio un retorno de **6.1×** en ahorro y generando historial transaccional verificado por Banxico para originar microcréditos PyME.
+> **Elevator Pitch:** En México los comercios pequeños pierden más del 4% de cada venta en comisiones de terminales tradicionales o sufren fraudes todos los días con capturas falsas de transferencias. **Klin Soundbox** adapta para México y Latinoamérica el modelo masivo de PhonePe/Paytm (India) y WeChat (China): una terminal Web App y una bocina física IoT (**ESP32**) que confirman cada pago liquidado en voz alta al instante —integrada en su primera fase para pagos con **CoDi®** (0% comisión) mediante el API de **Pey**— sin revisar el celular. El hardware se autofinancia desde el Día 1 con `$249 MXN` de activación más `$99 MXN/mes`, ofreciendo al comercio un retorno de **6.1×** en ahorro y generando historial transaccional verificado para originar microcréditos PyME.
 
 ---
 
@@ -52,7 +52,7 @@
 
 Inspirado en las Soundbox comerciales de India y China: **sin pantalla OLED, sin LEDs y sin resistencias externas**, priorizando durabilidad y bajo costo en mostrador.
 
-![Diseño de la placa Soundbox CoDi® Mk.1](docs/soundbox-mk1-board.svg)
+![Diseño de la placa Klin Soundbox Mk.1](docs/soundbox-mk1-board.svg)
 
 | Pin en ESP32 DevKit V1 | Pin en MAX98357A | Función |
 | :--- | :--- | :--- |
@@ -131,7 +131,7 @@ soundbox-codi-mx/
 │   ├── browser-soundbox.ts             # Síntesis de voz en navegador
 │   └── spanish-amount.ts               # Conversión de montos a español y formato MXN
 ├── docs/
-│   ├── soundbox-codi-mk1-cover.png           # Portada 3D Soundbox CoDi® Mk.1
+│   ├── soundbox-codi-mk1-cover.png           # Portada 3D Klin Soundbox Mk.1
 │   ├── soundbox-mk1-board.svg                # Diagrama resumido de placa (5 cables)
 │   ├── DISENO_PLACA_MK1.md                   # Especificación y BOM de hardware
 │   ├── Soundbox_CoDi_Modelo_de_Negocio.pdf   # Presentación ejecutiva (10 láminas 16:9)
@@ -154,4 +154,4 @@ Abre `http://localhost:3000` en tu navegador (o desde tu celular en la misma red
 
 ---
 
-*CoDi® es una marca registrada de Banco de México.*
+*Klin Soundbox es un proyecto independiente compatible con pagos CoDi® mediante el API de pey. CoDi® es una marca registrada de Banco de México.*

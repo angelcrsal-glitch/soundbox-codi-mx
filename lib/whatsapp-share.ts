@@ -47,10 +47,10 @@ export function buildReceiptWhatsAppUrl(
   const merchant =
     businessName && businessName.trim()
       ? businessName.trim()
-      : "Soundbox CoDi®";
+      : "Klin Soundbox";
 
   const lines = [
-    "*Comprobante de pago CoDi®*",
+    "*Comprobante de pago — Klin Soundbox*",
     `Comercio: ${merchant}`,
     `Monto: ${formatMxn(charge.amount)} MXN`,
     `Concepto: ${charge.concept}`,
@@ -58,7 +58,7 @@ export function buildReceiptWhatsAppUrl(
     `Fecha: ${formattedDate}`,
     `Folio: ${folio}`,
     "",
-    "Pago liquidado al instante sin comisiones con Soundbox CoDi®.",
+    "Pago con CoDi® liquidado al instante sin comisiones mediante Klin Soundbox.",
   ];
 
   return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;

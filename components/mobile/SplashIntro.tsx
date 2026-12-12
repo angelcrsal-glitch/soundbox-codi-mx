@@ -38,7 +38,7 @@ export function SplashIntro() {
   return (
     <div
       aria-live="polite"
-      aria-label="Cargando Soundbox CoDi"
+      aria-label="Cargando Klin Soundbox"
       className={`fixed inset-0 z-50 mx-auto flex max-w-md flex-col items-center justify-between bg-white px-6 py-12 transition-opacity duration-300 ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
@@ -93,17 +93,17 @@ export function SplashIntro() {
         </div>
 
         <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3 py-1 text-xs font-extrabold tracking-wide text-[#4F46E5] ring-1 ring-[#E0E7FF]">
-          <span>CoDi®</span>
+          <span>Klin</span>
           <span className="text-[#A5B4FC]">•</span>
-          <span>Cobro Digital</span>
+          <span>Soundbox</span>
         </div>
 
         <h1 className="mt-3 text-3xl font-black tracking-tight text-[#0F172A]">
-          soundbox
+          Klin Soundbox
         </h1>
 
         <p className="mt-1.5 text-sm font-medium text-[#64748B]">
-          Cobros sin comisión con aviso de voz
+          Bocina inteligente de cobro por voz · para pagos con CoDi®
         </p>
 
         <div className="mt-8 h-1 w-36 overflow-hidden rounded-full bg-[#F2F4F7]">
@@ -112,8 +112,8 @@ export function SplashIntro() {
       </div>
 
       <p className="max-w-[260px] text-center text-[11px] font-medium leading-relaxed text-[#94A3B8]">
-        CoDi® es marca registrada de Banco de México. Terminal compatible para
-        comercios.
+        Compatible con CoDi® (marca registrada de Banco de México). Proyecto
+        independiente.
       </p>
     </div>
   );

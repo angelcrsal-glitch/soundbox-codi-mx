@@ -44,7 +44,7 @@ export function ChargeQrSheet({
 
   const businessDisplayName = hydrated
     ? getDisplayBusinessName(config)
-    : "Soundbox CoDi®";
+    : "Klin Soundbox";
 
   const handleStatusTransition = useCallback(
     (next: Charge) => {

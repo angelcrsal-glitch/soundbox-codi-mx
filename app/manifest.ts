@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Soundbox para CoDi® — Cobro Digital",
-    short_name: "Soundbox",
+    name: "Klin Soundbox — Cobros por voz para pagos con CoDi®",
+    short_name: "Klin",
     description:
-      "Web App de cobro instantáneo con QR y confirmación por voz en tu bocina, compatible con CoDi® sin comisiones.",
+      "Bocina inteligente y Web App de cobro instantáneo por voz, compatible con pagos CoDi® sin comisiones.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

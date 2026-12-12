@@ -291,7 +291,7 @@ export default function ConfiguracionPage() {
 
         <div className="mt-5 flex items-center gap-2 text-xs font-medium text-[#94A3B8]">
           <BrandLogo size="xs" />
-          <span>soundbox · v. 1.0.0</span>
+          <span>Klin Soundbox · v. 1.0.0</span>
         </div>
       </section>
 
@@ -716,7 +716,7 @@ export default function ConfiguracionPage() {
                 </p>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(
-                    "Hola, necesito soporte con mi terminal Soundbox CoDi®."
+                    "Hola, necesito soporte con mi terminal Klin Soundbox."
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -730,7 +730,7 @@ export default function ConfiguracionPage() {
             {sheet === "privacidad" && (
               <div className="space-y-3 text-xs font-medium leading-relaxed text-[#475569]">
                 <p>
-                  Soundbox utiliza comunicación cifrada de extremo a extremo
+                  Klin Soundbox utiliza comunicación cifrada de extremo a extremo
                   para transmitir avisos de confirmación hacia tu bocina y tu
                   banco.
                 </p>

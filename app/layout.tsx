@@ -5,9 +5,9 @@ import { SplashIntro } from "@/components/mobile/SplashIntro";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Soundbox CoDi® — Cobro Digital",
+  title: "Klin Soundbox — Bocina de cobro por voz para pagos con CoDi®",
   description:
-    "Web App de cobro instantáneo con QR CoDi® sin comisiones y confirmación por voz en tu bocina.",
+    "Klin Soundbox: terminal Web App y bocina inteligente de cobro por voz, compatible con pagos CoDi® sin comisiones.",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icons/icon.svg",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Soundbox CoDi®",
+    title: "Klin Soundbox",
   },
 };
 

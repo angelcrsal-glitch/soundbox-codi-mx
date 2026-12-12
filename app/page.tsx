@@ -53,7 +53,7 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
             <BrandLogo size="sm" />
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#4F46E5]">
-              CoDi® · Cobro Digital
+              Klin Soundbox · Pagos con CoDi®
             </span>
           </div>
           <h1 className="mt-1.5 text-[26px] font-black leading-tight tracking-tight text-[#0F172A]">
