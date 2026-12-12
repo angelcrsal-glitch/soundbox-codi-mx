@@ -13,8 +13,9 @@ build/
 .env
 .env*.local
 
-# ESP32 Firmware (local only — design diagram published in docs/)
+# ESP32 Firmware & Private Business Deck (local only)
 firmware/
+docs/*Modelo_de_Negocio*
 
 # OS & Logs
 .DS_Store

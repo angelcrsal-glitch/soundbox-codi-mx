@@ -2,7 +2,7 @@
 
 # Klin Soundbox — Bocina inteligente de cobro por voz · para pagos con CoDi®
 
-> **Elevator Pitch:** En México los comercios pequeños pierden más del 4% de cada venta en comisiones de terminales tradicionales o sufren fraudes todos los días con capturas falsas de transferencias. **Klin Soundbox** adapta para México y Latinoamérica el modelo masivo de PhonePe/Paytm (India) y WeChat (China): una terminal Web App y una bocina física IoT (**ESP32**) que confirman cada pago liquidado en voz alta al instante —integrada en su primera fase para pagos con **CoDi®** (0% comisión) mediante el API de **Pey**— sin revisar el celular. El hardware se autofinancia desde el Día 1 con `$249 MXN` de activación más `$99 MXN/mes`, ofreciendo al comercio un retorno de **6.1×** en ahorro y generando historial transaccional verificado para originar microcréditos PyME.
+> **Elevator Pitch:** En México los comercios pequeños pierden más del 4% de cada venta en comisiones de terminales tradicionales o sufren fraudes todos los días con capturas falsas de transferencias. **Klin Soundbox** adapta para México y Latinoamérica la experiencia de cobro auditivo de PhonePe/Paytm (India) y WeChat (China): una terminal Web App y una bocina física IoT (**ESP32**) que confirman cada pago liquidado en voz alta al instante —integrada en su primera fase para pagos con **CoDi®** (0% comisión) mediante el API de **pey**— sin necesidad de revisar el celular en hora pico.
 
 ---
 
@@ -10,7 +10,6 @@
 
 * **App en Producción (PWA):** https://klin-soundbox.vercel.app
 * **Demo en Vivo (Videos e Imágenes):** https://drive.google.com/drive/folders/13AiyagbPHa0PsoueQWd0GCpVqYuypR2e
-* **Modelo de Negocio (PDF, 10 láminas):** [`docs/Klin_Soundbox_Modelo_de_Negocio.pdf`](docs/Klin_Soundbox_Modelo_de_Negocio.pdf)
 * **Diseño de Placa Hardware (Mk.1):** [`docs/DISENO_PLACA_MK1.md`](docs/DISENO_PLACA_MK1.md)
 
 ---
@@ -77,16 +76,6 @@ Inspirado en las Soundbox comerciales de India y China: **sin pantalla OLED, sin
 
 ---
 
-## Modelo de Negocio (SaaS + Hardware-as-a-Service)
-
-* **Hardware-as-a-Service autofinanciado:** cuota única de activación (`$249 MXN`) que cubre el costo de fabricación desde la primera unidad.
-* **Suscripción SaaS accesible:** renta mensual fija (`$99 MXN/mes`) con retorno estimado de **6.1×** en ahorro frente a comisiones de terminales tradicionales (`4.06%`).
-* **Capa de datos bancables:** historial transaccional 100% verificado por Banxico/Pey para originación de microcréditos PyME con bancos aliados.
-
-Ver el análisis financiero y proyecciones completas (de 10 a 10,000 comercios) en [`docs/Klin_Soundbox_Modelo_de_Negocio.pdf`](docs/Klin_Soundbox_Modelo_de_Negocio.pdf).
-
----
-
 ## Roadmap — Próximas Mejoras (Mk.2 y Plataforma)
 
 1. **QR Fijo y Físico en Mostrador:** modo de QR estático reutilizable (`amount: 0`, sin expiración vía API de Pey) impreso directamente al frente de la carcasa para cobrar sin pasos manuales en caja.
@@ -133,9 +122,7 @@ klin-soundbox/
 ├── docs/
 │   ├── klin-soundbox-mk1-cover.png           # Portada 3D Klin Soundbox Mk.1
 │   ├── klin-soundbox-mk1-board.svg           # Diagrama resumido de placa (5 cables)
-│   ├── DISENO_PLACA_MK1.md                   # Especificación y BOM de hardware
-│   ├── Klin_Soundbox_Modelo_de_Negocio.pdf   # Presentación ejecutiva (10 láminas 16:9)
-│   └── Klin_Soundbox_Modelo_de_Negocio.html  # Fuente HTML del deck
+│   └── DISENO_PLACA_MK1.md                   # Especificación y BOM de hardware
 ├── supabase/migrations/001_init.sql    # Esquema PostgreSQL + RLS + Realtime
 └── .env.example                        # Variables de entorno requeridas
 ```
