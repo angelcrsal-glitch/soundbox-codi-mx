@@ -1,6 +1,6 @@
 # Diseño de Placa — Klin Soundbox Mk.1
 
-![Diseño de la placa Klin Soundbox Mk.1](soundbox-mk1-board.svg)
+![Diseño de la placa Klin Soundbox Mk.1](klin-soundbox-mk1-board.svg)
 
 Diseño minimalista inspirado en las Soundbox comerciales de India y China: **100 % voz en mostrador**, sin pantalla OLED, sin LEDs ni resistencias externas.
 

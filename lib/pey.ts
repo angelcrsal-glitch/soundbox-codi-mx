@@ -111,7 +111,7 @@ export async function sendPeyPushNotification(params: {
       metadata: {
         charge_id: params.charge_id,
         seller_name: params.seller_name.slice(0, 100),
-        channel: "soundbox-codi-mx",
+        channel: "klin-soundbox",
       },
     },
   });
@@ -164,7 +164,7 @@ export async function createPeyPaymentLink(params: {
       metadata: {
         charge_id: params.charge_id,
         seller_name: params.seller_name.slice(0, 100),
-        channel: "soundbox-codi-mx",
+        channel: "klin-soundbox",
       },
     },
   });
@@ -247,7 +247,7 @@ export async function createPeyCodiCharge(params: {
       metadata: {
         charge_id: params.charge_id,
         seller_name: params.seller_name.slice(0, 100),
-        channel: "soundbox-codi-mx",
+        channel: "klin-soundbox",
       },
     },
   });

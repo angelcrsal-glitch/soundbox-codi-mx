@@ -1,4 +1,4 @@
-![Klin Soundbox Mk.1](docs/soundbox-codi-mk1-cover.png)
+![Klin Soundbox Mk.1](docs/klin-soundbox-mk1-cover.png)
 
 # Klin Soundbox — Bocina inteligente de cobro por voz · para pagos con CoDi®
 
@@ -8,9 +8,9 @@
 
 ## Enlaces del Proyecto
 
-* **App en Producción (PWA):** https://soundbox-codi-mx.vercel.app
+* **App en Producción (PWA):** https://klin-soundbox.vercel.app
 * **Demo en Vivo (Videos e Imágenes):** https://drive.google.com/drive/folders/13AiyagbPHa0PsoueQWd0GCpVqYuypR2e
-* **Modelo de Negocio (PDF, 10 láminas):** [`docs/Soundbox_CoDi_Modelo_de_Negocio.pdf`](docs/Soundbox_CoDi_Modelo_de_Negocio.pdf)
+* **Modelo de Negocio (PDF, 10 láminas):** [`docs/Klin_Soundbox_Modelo_de_Negocio.pdf`](docs/Klin_Soundbox_Modelo_de_Negocio.pdf)
 * **Diseño de Placa Hardware (Mk.1):** [`docs/DISENO_PLACA_MK1.md`](docs/DISENO_PLACA_MK1.md)
 
 ---
@@ -52,7 +52,7 @@
 
 Inspirado en las Soundbox comerciales de India y China: **sin pantalla OLED, sin LEDs y sin resistencias externas**, priorizando durabilidad y bajo costo en mostrador.
 
-![Diseño de la placa Klin Soundbox Mk.1](docs/soundbox-mk1-board.svg)
+![Diseño de la placa Klin Soundbox Mk.1](docs/klin-soundbox-mk1-board.svg)
 
 | Pin en ESP32 DevKit V1 | Pin en MAX98357A | Función |
 | :--- | :--- | :--- |
@@ -83,7 +83,7 @@ Inspirado en las Soundbox comerciales de India y China: **sin pantalla OLED, sin
 * **Suscripción SaaS accesible:** renta mensual fija (`$99 MXN/mes`) con retorno estimado de **6.1×** en ahorro frente a comisiones de terminales tradicionales (`4.06%`).
 * **Capa de datos bancables:** historial transaccional 100% verificado por Banxico/Pey para originación de microcréditos PyME con bancos aliados.
 
-Ver el análisis financiero y proyecciones completas (de 10 a 10,000 comercios) en [`docs/Soundbox_CoDi_Modelo_de_Negocio.pdf`](docs/Soundbox_CoDi_Modelo_de_Negocio.pdf).
+Ver el análisis financiero y proyecciones completas (de 10 a 10,000 comercios) en [`docs/Klin_Soundbox_Modelo_de_Negocio.pdf`](docs/Klin_Soundbox_Modelo_de_Negocio.pdf).
 
 ---
 
@@ -99,7 +99,7 @@ Ver el análisis financiero y proyecciones completas (de 10 a 10,000 comercios) 
 ## Estructura del Repositorio
 
 ```text
-soundbox-codi-mx/
+klin-soundbox/
 ├── app/
 │   ├── page.tsx                        # Inicio minimalista y estado de la Soundbox
 │   ├── caja/page.tsx                   # Terminal POS: monto, cobro QR CoDi® y WhatsApp
@@ -131,11 +131,11 @@ soundbox-codi-mx/
 │   ├── browser-soundbox.ts             # Síntesis de voz en navegador
 │   └── spanish-amount.ts               # Conversión de montos a español y formato MXN
 ├── docs/
-│   ├── soundbox-codi-mk1-cover.png           # Portada 3D Klin Soundbox Mk.1
-│   ├── soundbox-mk1-board.svg                # Diagrama resumido de placa (5 cables)
+│   ├── klin-soundbox-mk1-cover.png           # Portada 3D Klin Soundbox Mk.1
+│   ├── klin-soundbox-mk1-board.svg           # Diagrama resumido de placa (5 cables)
 │   ├── DISENO_PLACA_MK1.md                   # Especificación y BOM de hardware
-│   ├── Soundbox_CoDi_Modelo_de_Negocio.pdf   # Presentación ejecutiva (10 láminas 16:9)
-│   └── Soundbox_CoDi_Modelo_de_Negocio.html  # Fuente HTML del deck
+│   ├── Klin_Soundbox_Modelo_de_Negocio.pdf   # Presentación ejecutiva (10 láminas 16:9)
+│   └── Klin_Soundbox_Modelo_de_Negocio.html  # Fuente HTML del deck
 ├── supabase/migrations/001_init.sql    # Esquema PostgreSQL + RLS + Realtime
 └── .env.example                        # Variables de entorno requeridas
 ```
