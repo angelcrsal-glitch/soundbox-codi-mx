@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import QRCode from "qrcode";
 import {
-  AlertTriangle,
   CheckCircle2,
   Clock,
   MessageCircle,
+  RefreshCw,
   ShieldAlert,
   Volume2,
   X,
@@ -308,96 +308,83 @@ export function ChargeQrSheet({
     );
   }
 
-  // ESTADO 3: CUADRO DE COBRO ESTILO STANDEE DE MOSTRADOR (INDIA / CHINA)
+  // ESTADO 3: CUADRO DE COBRO MINIMALISTA EN MOSTRADOR
   return (
     <div className="bg-clip-canvas fixed inset-0 z-50 mx-auto flex max-w-md flex-col justify-between overflow-y-auto text-[#0F172A]">
-      <div className="bg-purple-header flex items-center justify-between px-5 py-4 text-white shadow-md">
-        <div>
-          <p className="text-base font-black">Muéstrale este cuadro a tu cliente</p>
-          <p className="flex items-center gap-1.5 text-xs font-bold text-indigo-100">
-            <Clock className="h-3.5 w-3.5" />
-            <span>Válido por {mm}:{ss} min</span>
-          </p>
-        </div>
+      <header className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3 py-1.5 text-xs font-extrabold text-[#4F46E5]">
+          <Clock className="h-3.5 w-3.5" />
+          <span>Expira en {mm}:{ss}</span>
+        </span>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-2xl bg-white/20 px-4 py-2 text-sm font-extrabold text-white"
+          aria-label="Cerrar"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#334155] shadow-xs ring-1 ring-[#E2E8F0] transition active:scale-95"
         >
-          Cerrar
+          <X className="h-5 w-5" />
         </button>
-      </div>
+      </header>
 
-      <div className="my-3 flex flex-col items-center px-5 text-center">
-        {/* Tarjeta blanca minimalista para cobro QR */}
-        <div className="w-full rounded-3xl border border-[#ECEEF2] bg-white p-5 shadow-sm">
-          <p className="text-sm font-bold text-[#6B7280]">{charge.concept}</p>
-          <p className="mt-0.5 text-5xl font-black tracking-tight text-[#111827]">
+      <div className="flex flex-1 flex-col items-center justify-center px-5 py-2 text-center">
+        <div className="card-clean w-full rounded-[28px] bg-white px-6 py-6 shadow-sm">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
+            {charge.concept} · 0% comisión
+          </p>
+          <p className="mt-1.5 text-5xl font-black tracking-tight text-[#0F172A]">
             {formatMxn(charge.amount)}
           </p>
-          <p className="mt-0.5 text-sm font-bold capitalize text-[#4F46E5]">
+          <p className="mt-1 text-xs font-semibold capitalize text-[#4F46E5]">
             {amountToSpanishWords(charge.amount)}
           </p>
 
-          <div className="mx-auto mt-4 inline-block rounded-2xl border border-[#ECEEF2] bg-white p-3">
+          {/* QR centrado con ajuste exacto sin desbordes */}
+          <div className="mx-auto mt-5 flex h-[236px] w-[236px] items-center justify-center rounded-2xl border border-[#EAECF0] bg-white p-3">
             {qrSvg ? (
               <div
-                className="h-[220px] w-[220px]"
+                className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
                 dangerouslySetInnerHTML={{ __html: qrSvg }}
               />
             ) : (
-              <div className="flex h-[220px] w-[220px] items-center justify-center text-sm font-bold text-[#6B7280]">
-                Preparando cuadro...
+              <div className="text-sm font-semibold text-[#94A3B8]">
+                Generando código...
               </div>
             )}
           </div>
 
-          <div className="mt-4 space-y-1.5 rounded-2xl bg-[#F9FAFB] p-3 text-left text-xs font-semibold text-[#374151]">
-            <p>
-              1. Tu cliente escanea este código desde la sección CoDi® de su app
-              bancaria.
-            </p>
-            <p>
-              2. Tu Soundbox y tu pantalla te avisarán en cuanto caiga el
-              dinero.
-            </p>
+          {/* Única línea consolidada: instrucción + confirmación por voz */}
+          <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-bold text-[#334155] ring-1 ring-[#E2E8F0]">
+            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#10B981]" />
+            <span>Escanea con CoDi® en tu banco · Espera la voz</span>
           </div>
-        </div>
-
-        <div className="mt-3 flex w-full items-center gap-2.5 rounded-2xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-left text-xs font-extrabold text-[#92400E]">
-          <AlertTriangle className="h-5 w-5 shrink-0 text-[#D97706]" />
-          <span>
-            Importante: Espera a que la pantalla se ponga VERDE y suene la voz
-            antes de entregar.
-          </span>
         </div>
       </div>
 
-      <div className="space-y-2.5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="space-y-2 px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <a
           href={paymentWhatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-purple-cta tap-target flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-base font-black text-white shadow-md active:scale-[0.98]"
+          className="bg-brand-cta tap-target flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-extrabold text-white shadow-md shadow-indigo-600/20 transition active:scale-[0.98]"
         >
-          <MessageCircle className="h-5 w-5" />
-          <span>Mandar cobro por WhatsApp</span>
+          <MessageCircle className="h-4 w-4" />
+          <span>Enviar cobro por WhatsApp</span>
         </a>
 
         {charge.mode === "live" && (
-          <div className="space-y-2 rounded-2xl border border-[#ECEEF2] bg-white p-3 text-center">
-            <p className="text-xs font-bold text-[#374151]">
-              Código CoDi® activo • El pago cae directo a tu cuenta sin comisiones
-            </p>
-            <button
-              type="button"
-              disabled={reconciling}
-              onClick={verifyBankPaymentNow}
-              className="min-h-[42px] w-full rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-xs font-extrabold text-[#111827] active:scale-[0.98]"
-            >
-              {reconciling ? "Verificando pago..." : "¿Ya pagó? Verificar en banco ahora"}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={reconciling}
+            onClick={verifyBankPaymentNow}
+            className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#64748B] transition active:opacity-70 disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${reconciling ? "animate-spin" : ""}`}
+            />
+            <span>
+              {reconciling ? "Verificando pago..." : "Verificar pago ahora"}
+            </span>
+          </button>
         )}
       </div>
     </div>
