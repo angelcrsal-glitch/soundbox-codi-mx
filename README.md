@@ -14,6 +14,44 @@
 
 ---
 
+## El Problema Real en el Mostrador Mexicano
+
+En México existe una paradoja en los pagos digitales: **CoDi® de Banxico ya existe, liquida en segundos y cobra `0%` de comisión**, pero millones de comercios pequeños (taquerías, tienditas, mercados, cafeterías, estéticas y negocios con varios turnos) siguen atrapados en el efectivo o perdiendo margen con terminales tradicionales.
+
+El freno real no es financiero, es **operativo en el mostrador**, y se resume en cuatro fricciones diarias:
+
+1. **Fuga constante de margen (`3.5% + IVA = 4.06%`):** en negocios de volumen alto y margen ajustado, pagar más de 4% por cada venta con tarjeta equivale a regalar varios días de utilidad cada mes.
+2. **Fraude cotidiano con capturas falsas:** muchos comercios dejaron de aceptar transferencias porque clientes muestran comprobantes editados o pagos cancelados, y quien atiende en caja no tiene forma rápida e infalsificable de saber si el dinero realmente entró.
+3. **Desconexión entre dueño y empleados:** ningún propietario quiere darle acceso a su aplicación bancaria personal a sus cajeros o meseros. Sin visibilidad segura, el dueño tiene que estar presente o contestar mensajes todo el día para confirmar cada transferencia.
+4. **Fricción de "manos ocupadas" en hora pico:** quien atiende una plancha, barra o mostrador no puede soltar el pedido ni desbloquear un celular 50 veces al día para revisar movimientos bancarios.
+
+---
+
+## La Solución y Nuestro Valor Diferencial
+
+**Klin Soundbox (Mk.1)** resuelve la última milla del cobro digital sin comisiones combinando **hardware autónomo en mostrador** con una **plataforma web en tiempo real**:
+
+* **Hardware autónomo Mk.1 independiente del celular:** a diferencia de lectores o accesorios Bluetooth que dependen de estar emparejados y cerca del teléfono todo el día, **Klin Soundbox Mk.1 se conecta directamente a Internet (`Wi-Fi`)**. Se queda fija en el mostrador anunciando cada pago confirmado en voz alta, mientras el dueño supervisa ventas, turnos y ahorros en tiempo real desde la plataforma web aunque no esté en el local.
+* **Atención simultánea en fila (sin cuellos de botella):** si un cliente tarda en autorizar su pago en el banco, el cajero puede cerrar la tarjeta actual (que sigue activa 15 minutos) y generar de inmediato otro QR o notificación Push para el siguiente cliente. Cada cobro se liquida y se anuncia por voz de manera independiente conforme entra el dinero.
+* **Confirmación sonora inmediata e infalsificable:** convierte una transferencia invisible en un aviso de voz público en cuanto el banco liquida el pago (verificado vía webhook firmado), replicando el cambio conductual que masificó el cobro QR en India y China.
+* **Control seguro para negocios con empleados:** los colaboradores cobran desde caja mediante **Código QR**, **Celular (Push CoDi® 10 dígitos)** o **WhatsApp** sin tener jamás acceso a la cuenta bancaria del dueño ni a la configuración protegida por PIN.
+
+---
+
+## Business Model Canvas (Resumen Estratégico)
+
+| Bloque | Definición Estratégica — Klin Soundbox Mk.1 |
+| :--- | :--- |
+| **Segmentos de Clientes** | Micronegocios y PyMEs de alto flujo en México y LATAM: comida/taquerías, abarrotes, cafeterías, mercados, servicios locales y comercios con empleados en mostrador. |
+| **Propuesta de Valor** | Cobros digitales con **0% de comisión**, eliminación de fraudes por capturas falsas, confirmación instantánea por voz en **hardware autónomo conectado a Internet (Mk.1)** y panel web en tiempo real para el dueño. |
+| **Canales** | Adquisición digital directa (Web App PWA y envío del dispositivo Mk.1), distribuidoras locales, cámaras de comercio y recomendación directa entre comercios vecinos. |
+| **Relación con Clientes** | Onboarding sin tecnicismos en minutos (vinculación Wi-Fi guiada tipo Alexa), soporte directo por WhatsApp y retención natural al convertirse en herramienta diaria de mostrador. |
+| **Recursos Clave** | Hardware minimalista **Klin Soundbox Mk.1**, plataforma Web App PWA + infraestructura en tiempo real e integración oficial con rieles de pago instantáneo (CoDi® vía el API de pey). |
+| **Actividades Clave** | Diseño y ensamble de hardware durable sin piezas frágiles, operación confiable de webhooks y mensajería IoT cifrada (`MQTT TLS`), y optimización continua de la experiencia de cobro en mostrador. |
+| **Estructura de Costos** | Componentes y ensamble del hardware **Mk.1**, infraestructura cloud serverless y broker IoT de costo marginal bajo, logística de entrega y soporte operativo al comercio. |
+
+---
+
 ## Arquitectura End-to-End (Tiempo Real)
 
 ```text
@@ -40,7 +78,7 @@
 ## Funcionalidades Principales
 
 * **Inicio (`/`):** vista limpia del negocio, accesos rápidos y estado en vivo de la Soundbox conectada.
-* **Cobrar (`/caja`):** caja minimalista sin fricción con generación en vivo de **QR oficial CoDi®**, confirmación visual inequívoca (pantalla verde), envío de enlace de cobro por WhatsApp, **comprobantes de pago limpios por WhatsApp** (sin reenviar ligas de cobro) y cola offline en `IndexedDB`.
+* **Cobrar (`/caja`):** caja minimalista sin fricción con selector **Código QR | Celular** (generación en vivo de **QR oficial CoDi®** o notificación Push a 10 dígitos), soporte para múltiples cobros simultáneos activos, confirmación visual inequívoca (pantalla verde), envío de enlace de cobro por WhatsApp, **comprobantes de pago limpios por WhatsApp** y cola offline en `IndexedDB`.
 * **Actividad (`/dueno`):** historial de ventas reales en tiempo real, cálculo automático de ahorro acumulado frente a terminal bancaria (`3.5% + IVA = 4.06%`), desglose por colaborador, resumen diario y **reenvío directo de comprobantes** por WhatsApp en cada venta pagada.
 * **Soundbox (`/hardware`):** estado en tiempo real y asistente guiado de vinculación Wi-Fi sin cables ni lenguaje técnico (portal cautivo `Soundbox-Setup` + reinicio por **triple encendido** sin abrir el gabinete). Al conectarse al servidor IoT, la bocina reproduce un timbre y anuncia automáticamente **"Soundbox conectada"**.
 * **Más (`/configuracion`):** personalización de nombre comercial y giro, cuenta CLABE, gestión de colaboradores en caja y bloqueo real con **PIN de 4 dígitos** para proteger Actividad y Configuración.
