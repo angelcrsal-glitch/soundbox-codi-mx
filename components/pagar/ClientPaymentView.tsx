@@ -7,12 +7,12 @@ import {
   ChevronDown,
   Clock,
   Copy,
-  ExternalLink,
   MessageCircle,
   Send,
   ShieldAlert,
 } from "lucide-react";
 import { amountToSpanishWords, formatMxn } from "@/lib/spanish-amount";
+import { getBrowserSupabase } from "@/lib/supabase";
 import { buildReceiptWhatsAppUrl } from "@/lib/whatsapp-share";
 import type { Charge } from "@/lib/types";
 
@@ -28,7 +28,6 @@ export function ClientPaymentView({
   const [phone, setPhone] = useState<string>("");
   const [pushSending, setPushSending] = useState(false);
   const [pushSent, setPushSent] = useState(false);
-  const [linkLoading, setLinkLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -58,11 +57,43 @@ export function ClientPaymentView({
   useEffect(() => {
     if (charge.status === "PAID" || charge.status === "EXPIRED") return;
 
+    const supabase = getBrowserSupabase();
+    let channelCleanup: (() => void) | null = null;
+
+    if (supabase) {
+      const channel = supabase
+        .channel(`client-charge-${charge.charge_id}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "charges",
+            filter: `charge_id=eq.${charge.charge_id}`,
+          },
+          (payload) => {
+            const row = payload.new as Charge;
+            if (row?.status) {
+              setCharge((prev) => ({
+                ...prev,
+                ...row,
+                amount: Number(row.amount),
+              }));
+            }
+          }
+        )
+        .subscribe();
+
+      channelCleanup = () => {
+        supabase.removeChannel(channel);
+      };
+    }
+
     let tick = 0;
     const timer = setInterval(async () => {
       tick += 1;
       try {
-        if (charge.mode === "live" && tick % 2 === 0) {
+        if (charge.mode !== "demo" && tick % 2 === 0) {
           const recRes = await fetch("/api/v1/reconcile", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -93,7 +124,10 @@ export function ClientPaymentView({
       }
     }, 2500);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      channelCleanup?.();
+    };
   }, [charge.charge_id, charge.mode, charge.status]);
 
   const sendPushToMyBank = async (e: React.FormEvent) => {
@@ -143,39 +177,6 @@ export function ClientPaymentView({
     }
   };
 
-  const openPeyCheckout = async () => {
-    setActionError(null);
-    setLinkLoading(true);
-    try {
-      const res = await fetch("/api/v1/charges/payment-link", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ charge_id: charge.charge_id }),
-      });
-      const data = (await res.json()) as {
-        checkout_url?: string;
-        already_paid?: boolean;
-        charge?: Charge;
-        error?: string;
-      };
-      if (!res.ok) {
-        setActionError(data.error || "No se pudo abrir la pasarela Pey.");
-        return;
-      }
-      if (data.already_paid && data.charge) {
-        setCharge(data.charge);
-        return;
-      }
-      if (data.checkout_url) {
-        window.location.href = data.checkout_url;
-      }
-    } catch {
-      setActionError("Error de red al generar la liga de pago.");
-    } finally {
-      setLinkLoading(false);
-    }
-  };
-
   const copyReference = async () => {
     try {
       await navigator.clipboard.writeText(
@@ -207,12 +208,12 @@ export function ClientPaymentView({
             {amountToSpanishWords(charge.amount)}
           </p>
           <p className="mt-3 text-sm font-semibold text-emerald-50">
-            Comercio CoDi® — {charge.concept}
+            Klin Soundbox — {charge.concept}
           </p>
         </div>
 
         <a
-          href={buildReceiptWhatsAppUrl(charge, "Comercio CoDi®")}
+          href={buildReceiptWhatsAppUrl(charge, "Klin Soundbox")}
           target="_blank"
           rel="noopener noreferrer"
           className="tap-target flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-base font-black text-[#047857] shadow-lg"
@@ -246,9 +247,9 @@ export function ClientPaymentView({
       <header className="bg-purple-header rounded-b-[2rem] px-5 pb-6 pt-6 text-center text-white shadow-md">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-1 text-xs font-extrabold">
           <Clock className="h-3.5 w-3.5" />
-          Pago directo con tu banco • Sin comisiones
+          Pago con CoDi® • 0% Comisión
         </span>
-        <h1 className="mt-3 text-xl font-black">Comercio CoDi®</h1>
+        <h1 className="mt-3 text-xl font-black">Klin Soundbox</h1>
         <p className="text-sm font-medium text-indigo-100">{charge.concept}</p>
         <p className="mt-2 text-5xl font-black">{formatMxn(charge.amount)}</p>
         <p className="mt-0.5 text-sm font-bold capitalize text-indigo-100">
@@ -313,40 +314,23 @@ export function ClientPaymentView({
           )}
         </form>
 
-        {/* Opción 2: Pasarela rápida alojada por Pey */}
-        {charge.mode === "live" && (
-          <button
-            type="button"
-            disabled={linkLoading}
-            onClick={openPeyCheckout}
-            className="card-clean tap-target flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-black text-[#4F46E5] active:scale-[0.98]"
-          >
-            <ExternalLink className="h-4 w-4" />
-            <span>
-              {linkLoading
-                ? "Abriendo pasarela Pey..."
-                : "Pagar en pasarela rápida Pey"}
-            </span>
-          </button>
-        )}
-
-        {/* Opción 3: QR CoDi bancario para escanear desde otro teléfono */}
+        {/* Opción 2: QR CoDi bancario para escanear desde otro teléfono */}
         <details className="card-clean rounded-2xl p-3">
           <summary className="flex cursor-pointer items-center justify-between text-xs font-extrabold text-[#475569]">
-            <span>¿Vas a escanear desde otro teléfono o app del banco?</span>
+            <span>¿Prefieres escanear el código QR desde tu banco?</span>
             <ChevronDown className="h-4 w-4" />
           </summary>
 
           <div className="mt-3 flex flex-col items-center">
-            <div className="rounded-2xl border border-[#EAECF0] bg-white p-3">
+            <div className="flex h-[216px] w-[216px] items-center justify-center rounded-2xl border border-[#EAECF0] bg-white p-3">
               {qrSvg ? (
                 <div
-                  className="h-[200px] w-[200px]"
+                  className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
                   dangerouslySetInnerHTML={{ __html: qrSvg }}
                 />
               ) : (
-                <div className="flex h-[200px] w-[200px] items-center justify-center text-xs font-bold text-[#64748B]">
-                  Cargando cuadro...
+                <div className="text-xs font-bold text-[#64748B]">
+                  Cargando código...
                 </div>
               )}
             </div>

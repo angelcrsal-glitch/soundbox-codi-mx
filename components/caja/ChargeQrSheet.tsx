@@ -6,8 +6,11 @@ import {
   CheckCircle2,
   Clock,
   MessageCircle,
+  QrCode,
   RefreshCw,
+  Send,
   ShieldAlert,
+  Smartphone,
   Volume2,
   X,
 } from "lucide-react";
@@ -38,6 +41,11 @@ export function ChargeQrSheet({
   const { config, hydrated } = useMerchantConfig();
   const [charge, setCharge] = useState<Charge>(initialCharge);
   const [qrSvg, setQrSvg] = useState<string>("");
+  const [payMethod, setPayMethod] = useState<"qr" | "phone">("qr");
+  const [clientPhone, setClientPhone] = useState<string>("");
+  const [pushSending, setPushSending] = useState(false);
+  const [pushSentTo, setPushSentTo] = useState<string | null>(null);
+  const [pushError, setPushError] = useState<string | null>(null);
   const [reconciling, setReconciling] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(900);
   const [announcedLocally, setAnnouncedLocally] = useState(false);
@@ -161,6 +169,49 @@ export function ChargeQrSheet({
       channelCleanup?.();
     };
   }, [charge, handleStatusTransition]);
+
+  const sendPushToClientPhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const digits = clientPhone.replace(/\D/g, "");
+    if (!/^[0-9]{10}$/.test(digits)) {
+      setPushError("Ingresa un número celular válido de 10 dígitos.");
+      return;
+    }
+
+    setPushError(null);
+    setPushSending(true);
+    try {
+      const res = await fetch("/api/v1/charges/push", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          charge_id: charge.charge_id,
+          phoneNumber: digits,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        already_paid?: boolean;
+        charge?: Charge;
+        error?: string;
+      };
+      if (!res.ok) {
+        setPushError(
+          data.error || "No se pudo enviar el cobro al celular. Intenta con QR."
+        );
+        return;
+      }
+      if (data.already_paid && data.charge) {
+        handleStatusTransition(data.charge);
+        return;
+      }
+      setPushSentTo(digits);
+    } catch {
+      setPushError("Error de conexión al enviar notificación CoDi®.");
+    } finally {
+      setPushSending(false);
+    }
+  };
 
   const verifyBankPaymentNow = async () => {
     setReconciling(true);
@@ -338,25 +389,126 @@ export function ChargeQrSheet({
             {amountToSpanishWords(charge.amount)}
           </p>
 
-          {/* QR centrado con ajuste exacto sin desbordes */}
-          <div className="mx-auto mt-5 flex h-[236px] w-[236px] items-center justify-center rounded-2xl border border-[#EAECF0] bg-white p-3">
-            {qrSvg ? (
-              <div
-                className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
-                dangerouslySetInnerHTML={{ __html: qrSvg }}
-              />
-            ) : (
-              <div className="text-sm font-semibold text-[#94A3B8]">
-                Generando código...
-              </div>
-            )}
+          {/* Selector minimalista QR | Celular sin saturar la pantalla */}
+          <div
+            role="tablist"
+            aria-label="Método de cobro CoDi"
+            className="mx-auto mt-4 grid max-w-[236px] grid-cols-2 rounded-full bg-[#F1F5F9] p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={payMethod === "qr"}
+              onClick={() => {
+                setPayMethod("qr");
+                setPushError(null);
+              }}
+              className={`flex items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-extrabold transition ${
+                payMethod === "qr"
+                  ? "bg-white text-[#0F172A] shadow-xs"
+                  : "text-[#64748B]"
+              }`}
+            >
+              <QrCode className="h-3.5 w-3.5" />
+              <span>Código QR</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={payMethod === "phone"}
+              onClick={() => {
+                setPayMethod("phone");
+                setPushError(null);
+              }}
+              className={`flex items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-extrabold transition ${
+                payMethod === "phone"
+                  ? "bg-white text-[#0F172A] shadow-xs"
+                  : "text-[#64748B]"
+              }`}
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              <span>Celular</span>
+            </button>
           </div>
 
-          {/* Única línea consolidada: instrucción + confirmación por voz */}
-          <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-bold text-[#334155] ring-1 ring-[#E2E8F0]">
-            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#10B981]" />
-            <span>Escanea con CoDi® en tu banco · Espera la voz</span>
-          </div>
+          {payMethod === "qr" ? (
+            <>
+              {/* QR centrado con ajuste exacto sin desbordes */}
+              <div className="mx-auto mt-4 flex h-[232px] w-[232px] items-center justify-center rounded-2xl border border-[#EAECF0] bg-white p-3">
+                {qrSvg ? (
+                  <div
+                    className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
+                    dangerouslySetInnerHTML={{ __html: qrSvg }}
+                  />
+                ) : (
+                  <div className="text-sm font-semibold text-[#94A3B8]">
+                    Generando código...
+                  </div>
+                )}
+              </div>
+
+              {/* Única línea consolidada: instrucción + confirmación por voz */}
+              <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-bold text-[#334155] ring-1 ring-[#E2E8F0]">
+                <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#10B981]" />
+                <span>Escanea con CoDi® en tu banco · Espera la voz</span>
+              </div>
+            </>
+          ) : (
+            <form
+              onSubmit={sendPushToClientPhone}
+              className="mx-auto mt-4 flex min-h-[268px] flex-col justify-center text-left"
+            >
+              <label className="block text-xs font-bold text-[#475569]">
+                Celular del cliente (10 dígitos)
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  maxLength={10}
+                  placeholder="55 1234 5678"
+                  value={clientPhone}
+                  onChange={(e) => {
+                    setClientPhone(e.target.value.replace(/\D/g, ""));
+                    if (pushError) setPushError(null);
+                  }}
+                  className="mt-2 w-full rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3.5 text-center text-xl font-black tracking-widest text-[#0F172A] outline-none transition focus:border-[#4F46E5] focus:bg-white"
+                />
+              </label>
+
+              <button
+                type="submit"
+                disabled={pushSending || clientPhone.length < 10}
+                className="bg-brand-cta tap-target mt-3 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-45"
+              >
+                <Send className="h-4 w-4" />
+                <span>
+                  {pushSending
+                    ? "Enviando cobro..."
+                    : pushSentTo
+                      ? "Reenviar cobro al banco"
+                      : "Enviar cobro al banco"}
+                </span>
+              </button>
+
+              {pushSentTo && (
+                <div className="mt-3 rounded-2xl bg-[#ECFDF5] px-3.5 py-2.5 text-center text-xs font-bold text-[#047857] ring-1 ring-[#A7F3D0]">
+                  Notificación CoDi® enviada al {pushSentTo}. Espera la confirmación por voz.
+                </div>
+              )}
+
+              {pushError && (
+                <div className="mt-3 rounded-2xl bg-[#FEF2F2] px-3.5 py-2.5 text-center text-xs font-bold text-[#DC2626] ring-1 ring-[#FECACA]">
+                  {pushError}
+                </div>
+              )}
+
+              {!pushSentTo && !pushError && (
+                <p className="mt-3 text-center text-xs font-medium text-[#64748B]">
+                  Llega directo a la app bancaria del cliente para autorizar con CoDi®.
+                </p>
+              )}
+            </form>
+          )}
         </div>
       </div>
 

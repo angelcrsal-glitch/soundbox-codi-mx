@@ -178,6 +178,8 @@ export default function CajaRapidaPage() {
         return;
       }
 
+      setActiveCharge(data.charge);
+
       if (openWhatsappAfter) {
         const msg = `Hola, aquí tienes tu enlace para pagar ${formatMxn(
           data.charge.amount
@@ -188,8 +190,6 @@ export default function CajaRapidaPage() {
           "noopener,noreferrer"
         );
       }
-
-      setActiveCharge(data.charge);
     } catch {
       setErrorMsg("No hay buena conexión. Revisa tu Wi-Fi o datos móviles.");
     } finally {
